@@ -2,7 +2,7 @@
 
 > Arthub forges Artia. Artlas connects Artia. Each creator owns an Artia.
 
-**Artia** 是一個為創作者打造的個人作品展示平台，基於 Nuxt 3 和 Nuxt Content 構建。每位創作者都可以擁有自己的 Artia，用來展示和分享創作內容。
+**Artia** 是一個為創作者打造的個人作品展示平台，基於 Nuxt 4 和 Nuxt Content 3 構建。每位創作者都可以擁有自己的 Artia，用來展示和分享創作內容。
 
 ## ✨ 特色功能
 
@@ -20,7 +20,7 @@
 
 ### 環境需求
 
-- Node.js 18+
+- Node.js 22.22.3+ 或 24.15+（Nuxt Content 使用 Node 內建的 `node:sqlite`）
 - npm 或 pnpm
 - Docker（可選，用於容器化部署）
 
@@ -58,7 +58,7 @@ npm run preview
 | `NUXT_PUBLIC_SITE_TITLE` | 網站標題 | `歡迎來到 Artia` |
 | `NUXT_PUBLIC_SITE_DESCRIPTION` | 網站描述 | - |
 | `NUXT_PUBLIC_SITE_URL` | 網站網址（用於 SEO） | - |
-| `NUXT_PUBLIC_SITE_LOCALE` | 網站語言 | `zh-TW` |
+| `NUXT_PUBLIC_DEFAULT_LOCALE` | 預設語系（`zh-TW` 或 `en`）。預設語系的網址不帶前綴，另一個語系加前綴（例如 `/en/…`） | `zh-TW` |
 
 ### 作者設定
 
@@ -286,32 +286,27 @@ artia-{component}-{element?}-theme-classic
 
 ```
 artia/
-├── assets/
-│   └── css/
-│       ├── main.css              # Classic 主題樣式
-│       ├── theme-dark.css        # Dark 主題樣式
-│       └── theme-safelist.txt    # 主題類別清單（Tailwind 用）
-├── components/
-│   ├── layout/                   # 佈局組件
-│   │   ├── TheHeader.vue
-│   │   ├── TheFooter.vue
-│   │   ├── SidebarAuthor.vue
-│   │   └── SidebarContent.vue
-│   ├── content/                  # 內容組件
-│   │   ├── Alert.vue
-│   │   └── Counter.vue
-│   └── PasswordPrompt.vue
-├── composables/
-│   ├── useTheme.ts               # 主題系統 composable
-│   └── useProtectedContent.ts    # 密碼保護 composable
-├── content/                      # Markdown 內容
-├── layouts/
-│   └── default.vue               # 預設佈局（聖杯架構）
-├── pages/
-│   ├── index.vue                 # 首頁
-│   └── [...slug].vue             # 動態內容頁
-├── docs/
-│   └── THEMING.md                # 主題自訂指南
+├── app/                          # Nuxt 4 應用程式目錄
+│   ├── assets/css/               # main.css（Tailwind v4 @theme）與各主題樣式
+│   ├── components/
+│   │   ├── layout/               # 佈局元件（Header、Sidebar、PageContent…）
+│   │   └── content/              # Markdown 內可用的元件
+│   ├── composables/              # useTheme、useArtiaLayout、useContentPage、useContentNavigation…
+│   ├── layouts/                  # default、home、read（聖杯架構）
+│   ├── pages/                    # index、contact、[...slug]（內容頁）
+│   └── utils/                    # 內容查詢、導覽樹、排序、路徑換算（純函式）
+├── server/
+│   ├── api/                      # 內容 API（密碼保護）、聯絡表單
+│   └── utils/                    # 受保護內容、聯絡表單的判斷邏輯
+├── shared/types/                 # 前後端共用型別
+├── modules/artia-content/        # 建置期處理 Arthub Markdown（front matter 轉換、換行、資產網址）
+├── i18n/                         # i18n.config.ts 與 locales/
+├── content/                      # Markdown 內容（由 Arthub 產生，不進版控）
+├── content.config.ts             # Nuxt Content 3 集合定義
+├── test/
+│   ├── unit/                     # 純函式單元測試（node 環境）
+│   └── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
+├── docs/                         # 主題、佈局文件
 ├── .env.example                  # 環境變數範本
 ├── Dockerfile                    # Docker 建置檔
 ├── docker-compose.yml            # Docker Compose 設定

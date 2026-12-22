@@ -236,10 +236,13 @@ const siteName = config.public.siteName
 
 ```vue
 <script setup>
+// queryPublishedContent()（app/utils/contentQuery.ts）是 queryCollection('content')
+// 再排除草稿與片段，清單類查詢一律從它開始
 const { data: posts } = await useAsyncData('posts', () => {
-  return queryContent()
+  return queryPublishedContent()
+    .select('path', 'title', 'description')
     .limit(5)
-    .find()
+    .all()
 })
 </script>
 ```
