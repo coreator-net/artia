@@ -110,7 +110,8 @@
       "invalidForm": "表單內容有誤，請檢查後再送出。",
       "rateLimited": "送出太頻繁了，請稍後再試。",
       "sendFailed": "郵件寄送失敗，請稍後再試。"
-    }
+    },
+    "unavailable": "目前未開放聯絡。"
   },
   "toc": {
     "title": "目錄",

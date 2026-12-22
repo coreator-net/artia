@@ -110,7 +110,8 @@
       "invalidForm": "Some fields are invalid. Please check and try again.",
       "rateLimited": "Too many messages. Please try again later.",
       "sendFailed": "Failed to send the email. Please try again later."
-    }
+    },
+    "unavailable": "The contact form is not open at the moment."
   },
   "toc": {
     "title": "Contents",

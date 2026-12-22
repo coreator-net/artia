@@ -2,11 +2,13 @@
 /**
  * 聯絡我們頁面
  * 提供訪客聯繫網站管理者的表單
+ * site.config.json 的 contact.enabled 為 false 時不顯示表單，只說明目前未開放
  */
 import { contactErrorMessageKey } from '~/utils/contactError'
 
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+const { contact } = useSiteConfig()
 
 // 表單資料
 const form = reactive({
@@ -127,7 +129,12 @@ useSeoMeta({
       </div>
       
       <!-- 成功訊息 -->
-      <div v-if="submitStatus === 'success'" :class="themeT('contact-success')">
+      <!-- 聯絡表單關閉：不顯示表單（送了也會被伺服器拒絕） -->
+      <p v-if="!contact.enabled" role="status" :class="themeT('contact-error')" data-testid="contact-unavailable">
+        {{ t('contact.unavailable') }}
+      </p>
+
+      <div v-else-if="submitStatus === 'success'" :class="themeT('contact-success')">
         <svg :class="themeT('contact-success-icon')" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>

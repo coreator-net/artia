@@ -2,7 +2,7 @@
  * 導覽相關元件：側邊導覽、書籍章節目錄、前後頁、頁首語系切換、佈局插槽
  * 連結一律經過 i18n：預設語系（zh-TW）不帶前綴，英文加 /en
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import SidebarNavItem from '~/components/layout/SidebarNavItem.vue'
 import SidebarBookMenuItem from '~/components/layout/SidebarBookMenuItem.vue'
@@ -146,6 +146,16 @@ describe('前後頁導覽', () => {
 })
 
 describe('頁首', () => {
+  // 這組測的是有聯絡連結時的語系行為；聯絡表單關閉時隱藏連結的行為在 siteChrome.spec 與 header.spec
+  let contactEnabled: boolean
+  beforeEach(() => {
+    contactEnabled = useAppConfig().site.contact.enabled
+    useAppConfig().site.contact.enabled = true
+  })
+  afterEach(() => {
+    useAppConfig().site.contact.enabled = contactEnabled
+  })
+
   it('中文介面：選單是中文，提供切換到 English 的連結', async () => {
     const wrapper = await mountSuspended(TheHeader)
     expect(wrapper.text()).toContain('聯絡我們')

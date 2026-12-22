@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { VueWrapper } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import HeroSection from '~/components/layout/HeroSection.vue'
 import SidebarAuthor from '~/components/layout/SidebarAuthor.vue'
@@ -132,6 +133,7 @@ describe('TheFooter', () => {
   })
 
   it('連結都有真的目的地（關於、聯絡我們），沒有 href="#" 的死連結', async () => {
+    site().contact.enabled = true
     const wrapper = await mountSuspended(TheFooter)
     const links = wrapper.findAll('ul a')
     expect(links.map(a => [a.text(), a.attributes('href')])).toEqual([
@@ -140,6 +142,12 @@ describe('TheFooter', () => {
     ])
     expect(wrapper.find('a[href="#"]').exists()).toBe(false)
     expect(wrapper.find('h4').text()).toBe('關於')
+  })
+
+  it('聯絡表單關閉時不列出聯絡連結', async () => {
+    site().contact.enabled = false
+    const wrapper = await mountSuspended(TheFooter)
+    expect(wrapper.findAll('ul a').map(a => a.attributes('href'))).toEqual(['/about'])
   })
 })
 
@@ -175,5 +183,16 @@ describe('TheHeader', () => {
     site().site.name = '小島書房'
     const wrapper = await mountSuspended(TheHeader)
     expect(wrapper.find('a').text()).toBe('小島書房')
+  })
+
+  it('聯絡表單開放時頁首有「聯絡我們」，關閉時沒有', async () => {
+    const contactLinks = (w: VueWrapper) =>
+      w.findAll('[class*="header-menu"] a').filter(a => a.attributes('href') === '/contact')
+
+    site().contact.enabled = true
+    expect(contactLinks(await mountSuspended(TheHeader))).toHaveLength(1)
+
+    site().contact.enabled = false
+    expect(contactLinks(await mountSuspended(TheHeader))).toHaveLength(0)
   })
 })

@@ -1,12 +1,18 @@
 /**
  * 頁首的手機選單：漢堡按鈕開合、Esc 關閉並把焦點還給按鈕、點連結後收起、包含語系切換
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import TheHeader from '~/components/layout/TheHeader.vue'
 
 let wrapper: VueWrapper | undefined
+let contactEnabled: boolean
+
+beforeEach(() => {
+  contactEnabled = useAppConfig().site.contact.enabled
+  useAppConfig().site.contact.enabled = true
+})
 
 // 焦點相關的斷言需要元件真的掛在 document 上
 const mountHeader = async (route = '/') => {
@@ -17,6 +23,7 @@ const mountHeader = async (route = '/') => {
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
+  useAppConfig().site.contact.enabled = contactEnabled
 })
 
 const button = (w: VueWrapper) => w.find('button[aria-controls]')
@@ -71,6 +78,13 @@ describe('手機選單', () => {
     await button(w).trigger('click')
     await panel(w).findAll('a')[2]!.trigger('click')
     expect(panel(w).exists()).toBe(false)
+  })
+
+  it('聯絡表單關閉時，手機選單也不列出聯絡', async () => {
+    useAppConfig().site.contact.enabled = false
+    const w = await mountHeader()
+    await button(w).trigger('click')
+    expect(panel(w).findAll('a').map(a => a.attributes('href'))).toEqual(['/', '/about', '/en'])
   })
 
   it('在 en 語系：連結帶 /en 前綴，語系切換列出繁體中文', async () => {

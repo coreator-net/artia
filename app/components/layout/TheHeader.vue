@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { site } = useSiteConfig()
+const { site, contact } = useSiteConfig()
 const { t: themeT } = useTheme()
 const { t, locale, locales } = useI18n()
 const route = useRoute()
@@ -7,12 +7,12 @@ const route = useRoute()
 // 切換到其他語系的連結（目前語系不列出）
 const otherLocales = computed(() => locales.value.filter(l => l.code !== locale.value))
 
-// 頁首導覽：桌面版與手機選單共用同一組連結
-const navLinks = [
+// 頁首導覽：桌面版與手機選單共用同一組連結；聯絡表單關閉（contact.enabled: false）時不列出聯絡
+const navLinks = computed(() => [
   { to: '/', label: 'nav.home' },
   { to: '/about', label: 'nav.about' },
-  { to: '/contact', label: 'nav.contact' },
-] as const
+  ...(contact.enabled ? [{ to: '/contact', label: 'nav.contact' }] : []),
+])
 
 // ---- 手機選單（md 以下）：揭露式選單，按鈕控制開合 ----
 const menuId = useId()
