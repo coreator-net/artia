@@ -73,6 +73,8 @@ describe('parseSiteConfig：合法的設定', () => {
     expect(config.site).toEqual({ name: 'Artia', slogan: '', description: '', url: '', locale: 'zh-TW', copyright: '' })
     expect(config.theme).toEqual({ name: 'classic' })
     expect(config.contact).toEqual({ enabled: false, fromName: 'Contact Form', subjectPrefix: '[Contact]' })
+    expect(config.about).toEqual({ body: '' })
+    expect(config.terms).toEqual({ enabled: false, owner: '', effectiveDate: '', additional: '' })
     expect(config.home).toEqual({ featuredTitle: '', featuredBookCodes: [], recentLimit: 3 })
     expect(config.hero).toEqual({ title: '', description: '', primary: { label: '', to: '' }, secondary: { label: '', to: '' } })
     expect(config.seo.twitterCard).toBe('summary_large_image')
@@ -258,6 +260,31 @@ describe('parseSiteConfig：格式（會被拼進 HTML／script 的值）', () =
     const issues = issuesOf({ ...minimal(), ...patch })
     expect(issues).toHaveLength(1)
     expect(issues[0]).toMatch(new RegExp(`^${path.replace(/[.[\]]/g, '\\$&')}：格式不對`))
+  })
+})
+
+describe('parseSiteConfig：關於頁與使用條款', () => {
+  it('關於頁內文可分語系', () => {
+    const config = parseSiteConfig(JSON.stringify({ ...minimal(), about: { body: { 'zh-TW': '介紹', en: 'About' } } }))
+    expect(config.about.body).toEqual({ 'zh-TW': '介紹', en: 'About' })
+  })
+
+  it('開了使用條款就要填生效日期；沒開可以空著', () => {
+    expect(issuesOf({ ...minimal(), terms: { enabled: true } })).toContain('terms.effectiveDate：必填，但沒有這個欄位')
+    expect(issuesOf({ ...minimal(), terms: { enabled: true, effectiveDate: '' } })).toContain('terms.effectiveDate：不能是空的')
+    expect(() => parseSiteConfig(JSON.stringify({ ...minimal(), terms: { enabled: true, effectiveDate: '2026-01-01' } }))).not.toThrow()
+    expect(() => parseSiteConfig(JSON.stringify({ ...minimal(), terms: { enabled: false } }))).not.toThrow()
+  })
+
+  it('生效日期要是 YYYY-MM-DD', () => {
+    expect(issuesOf({ ...minimal(), terms: { enabled: true, effectiveDate: '2026/1/1' } })[0]).toMatch(/^terms\.effectiveDate：格式不對/)
+  })
+
+  it('站主名稱最多 60 字；不認得的欄位（例如想放 email）擋下來', () => {
+    expect(issuesOf({ ...minimal(), terms: { owner: 'x'.repeat(61) } })).toEqual(['terms.owner：太長了，最多 60 個字'])
+    expect(issuesOf({ ...minimal(), terms: { contactEmail: 'a@b.c' } })).toEqual([
+      'terms.contactEmail：不認得的欄位（拼錯了，或是機密不該放進這份檔案）',
+    ])
   })
 })
 

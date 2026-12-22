@@ -147,22 +147,36 @@ describe('TheFooter', () => {
     expect(wrapper.text()).toContain('© 2026 Artia')
   })
 
-  it('連結都有真的目的地（關於、聯絡我們），沒有 href="#" 的死連結', async () => {
+  it('連結都有真的目的地（關於、聯絡我們、使用條款），沒有 href="#" 的死連結', async () => {
     site().contact.enabled = true
+    site().about.body = '寫故事的地方'
+    Object.assign(site().terms, { enabled: true, effectiveDate: '2026-01-01' })
     const wrapper = await mountSuspended(TheFooter)
     const links = wrapper.findAll('ul a')
     expect(links.map(a => [a.text(), a.attributes('href')])).toEqual([
       ['關於', '/about'],
       ['聯絡我們', '/contact'],
+      ['使用條款', '/terms'],
     ])
     expect(wrapper.find('a[href="#"]').exists()).toBe(false)
     expect(wrapper.find('h4').text()).toBe('關於')
   })
 
-  it('聯絡表單關閉時不列出聯絡連結', async () => {
+  it('目的地沒有內容的連結不列出：聯絡表單關閉、關於頁沒有內文、使用條款沒開', async () => {
     site().contact.enabled = false
+    site().about.body = '寫故事的地方'
+    site().terms.enabled = false
     const wrapper = await mountSuspended(TheFooter)
     expect(wrapper.findAll('ul a').map(a => a.attributes('href'))).toEqual(['/about'])
+  })
+
+  it('三頁都沒有內容時，整段連結（含標題）都不顯示', async () => {
+    site().contact.enabled = false
+    site().about.body = ''
+    site().terms.enabled = false
+    const wrapper = await mountSuspended(TheFooter)
+    expect(wrapper.find('ul').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('關於')
   })
 })
 

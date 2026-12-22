@@ -148,6 +148,80 @@
         }
       }
     },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "關於頁（/about）。內文是空的就沒有關於頁，頁首、頁尾也不列「關於」連結。",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 5000,
+          "description": "關於頁的內文：純文字，空一行分段。（可分語系）"
+        }
+      }
+    },
+    "terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "使用條款頁（/terms）：站主（作者）對讀者的條款。通用的條文由 artia 依語系提供，這裡只放站主要填的事實。沒開就沒有這一頁，頁尾也不列連結。",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "提供使用條款頁。開了就要填 effectiveDate。"
+        },
+        "owner": {
+          "type": "string",
+          "default": "",
+          "maxLength": 60,
+          "description": "訂定條款的站主名稱。空的用 author.name，再空用 site.name。"
+        },
+        "effectiveDate": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^\\d{4}-\\d{2}-\\d{2}$)",
+          "description": "條款的生效日期（YYYY-MM-DD）。"
+        },
+        "additional": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 3000,
+          "description": "站主自己補充的條款：純文字，空一行分段，接在通用條文後面。（可分語系）"
+        }
+      },
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {
+        "required": [
+          "effectiveDate"
+        ],
+        "properties": {
+          "effectiveDate": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "hero": {
       "type": "object",
       "additionalProperties": false,

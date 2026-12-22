@@ -10,7 +10,8 @@
     "main": "Main",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "language": "Language"
+    "language": "Language",
+    "terms": "Terms of use"
   },
   "sidebar": {
     "title": "Content List",
@@ -123,5 +124,27 @@
   "works": {
     "title": "All works",
     "empty": "No works yet."
+  },
+  "about": {
+    "title": "About",
+    "unavailable": "There is no introduction to this site yet."
+  },
+  "terms": {
+    "title": "Terms of use",
+    "unavailable": "This site does not provide terms of use.",
+    "effectiveDate": "Effective date: {date}",
+    "scopeTitle": "Scope",
+    "scope": "These terms are set by {owner} (the \"site owner\") and apply to your browsing and reading of the content on \"{site}\". By using this site you agree to these terms.",
+    "copyrightTitle": "Copyright",
+    "copyright": "Unless otherwise noted, the copyright in the text, images and other content on this site belongs to the site owner. Please do not copy, adapt or republish it without the site owner's permission, except for quotation permitted by law as fair use, with attribution.",
+    "protectedTitle": "Password-protected content",
+    "protected": "Some content is protected by a password and is meant only for readers the site owner has authorised. Please do not pass the password or the content on to others.",
+    "disclaimerTitle": "Disclaimer",
+    "disclaimer": "The content on this site is provided as is. The site owner does not guarantee that it is accurate, complete or fit for any particular purpose. External sites are responsible for their own content.",
+    "changesTitle": "Changes to these terms",
+    "changes": "The site owner may change these terms at any time. A changed version takes effect when it is published on this page.",
+    "additionalTitle": "Additional terms from the site owner",
+    "contactTitle": "Contact the site owner",
+    "contact": "If you have questions about these terms, please contact the site owner through this site's contact form."
   }
 }

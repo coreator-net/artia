@@ -8,10 +8,14 @@ import TheHeader from '~/components/layout/TheHeader.vue'
 
 let wrapper: VueWrapper | undefined
 let contactEnabled: boolean
+let aboutBody: unknown
 
+// 這組測的是選單的行為：關於與聯絡兩頁都有內容；沒內容時不列連結的行為另有測試
 beforeEach(() => {
   contactEnabled = useAppConfig().site.contact.enabled
+  aboutBody = useAppConfig().site.about.body
   useAppConfig().site.contact.enabled = true
+  useAppConfig().site.about.body = '寫故事的地方'
 })
 
 // 焦點相關的斷言需要元件真的掛在 document 上
@@ -24,6 +28,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   useAppConfig().site.contact.enabled = contactEnabled
+  useAppConfig().site.about.body = aboutBody as string
 })
 
 const button = (w: VueWrapper) => w.find('button[aria-controls]')
@@ -85,6 +90,13 @@ describe('手機選單', () => {
     const w = await mountHeader()
     await button(w).trigger('click')
     expect(panel(w).findAll('a').map(a => a.attributes('href'))).toEqual(['/', '/about', '/en'])
+  })
+
+  it('關於頁沒有內文時，手機選單也不列出關於', async () => {
+    useAppConfig().site.about.body = ''
+    const w = await mountHeader()
+    await button(w).trigger('click')
+    expect(panel(w).findAll('a').map(a => a.attributes('href'))).toEqual(['/', '/contact', '/en'])
   })
 
   it('在 en 語系：連結帶 /en 前綴，語系切換列出繁體中文', async () => {

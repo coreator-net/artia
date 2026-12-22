@@ -9,6 +9,7 @@ const { t } = useI18n()
 const links = computed(() => [
   { to: '/about', label: 'nav.about' },
   { to: '/contact', label: 'nav.contact' },
+  { to: '/terms', label: 'nav.terms' },
 ].filter(link => isLinkAvailable(link.to, config)))
 </script>
 
@@ -22,8 +23,8 @@ const links = computed(() => [
           <p :class="themeT('text-body')">{{ text(site.slogan) }}</p>
         </address>
 
-        <!-- Links：與頁首導覽同一組真實頁面，不放沒有目的地的連結 -->
-        <section>
+        <!-- Links：與頁首導覽同一組真實頁面，不放沒有目的地的連結；一個都沒有就整段不顯示 -->
+        <section v-if="links.length > 0">
           <h4 :class="themeT('footer-section-title')">{{ t('footer.about') }}</h4>
           <ul :class="themeT('footer-links')">
             <li v-for="link in links" :key="link.to">

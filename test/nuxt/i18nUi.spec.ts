@@ -29,9 +29,19 @@ afterEach(async () => {
 
 describe('英文介面', () => {
   it('頁尾', async () => {
-    const wrapper = await mountSuspended(TheFooter, en)
-    expect(wrapper.find('h4').text()).toBe('About')
-    expect(wrapper.findAll('ul a').map(a => a.text())).toContain('About')
+    const site = useAppConfig().site
+    const { body } = site.about
+    const { enabled, effectiveDate } = site.terms
+    site.about.body = 'About this site'
+    Object.assign(site.terms, { enabled: true, effectiveDate: '2026-01-01' })
+    try {
+      const wrapper = await mountSuspended(TheFooter, en)
+      expect(wrapper.find('h4').text()).toBe('About')
+      expect(wrapper.findAll('ul a').map(a => a.text())).toEqual(['About', 'Terms of use'])
+    } finally {
+      site.about.body = body
+      Object.assign(site.terms, { enabled, effectiveDate })
+    }
   })
 
   it('目錄：標題與空狀態', async () => {

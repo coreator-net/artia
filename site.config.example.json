@@ -28,6 +28,21 @@
     "fromName": "小島書房聯絡表單",
     "subjectPrefix": "[小島書房]"
   },
+  "about": {
+    "body": {
+      "zh-TW": "這裡收錄我在 Arthub 寫的長篇與短篇。\n\n每週更新，歡迎留言告訴我你的想法。",
+      "en": "Long and short stories I write on Arthub.\n\nUpdated weekly; I'd love to hear what you think."
+    }
+  },
+  "terms": {
+    "enabled": true,
+    "owner": "小島書房站主",
+    "effectiveDate": "2026-01-01",
+    "additional": {
+      "zh-TW": "同人創作請先來信告知。",
+      "en": "Please let me know before publishing fan works."
+    }
+  },
   "hero": {
     "title": {
       "zh-TW": "歡迎來到小島書房",

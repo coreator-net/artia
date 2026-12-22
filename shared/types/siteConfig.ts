@@ -57,6 +57,19 @@ export interface SiteConfig {
     fromName: string
     subjectPrefix: string
   }
+  /** 關於頁（/about）；body 是空的就沒有這一頁 */
+  about: {
+    body: LocalizedText
+  }
+  /** 使用條款頁（/terms）：站主對讀者的條款，這裡只放站主要填的事實 */
+  terms: {
+    enabled: boolean
+    /** 空的用 author.name，再空用 site.name（見 termsOwner） */
+    owner: string
+    /** YYYY-MM-DD；enabled 時必填 */
+    effectiveDate: string
+    additional: LocalizedText
+  }
   hero: {
     title: LocalizedText
     description: LocalizedText

@@ -10,7 +10,8 @@
     "main": "主選單",
     "openMenu": "開啟選單",
     "closeMenu": "關閉選單",
-    "language": "語言"
+    "language": "語言",
+    "terms": "使用條款"
   },
   "sidebar": {
     "title": "內容清單",
@@ -123,5 +124,27 @@
   "works": {
     "title": "所有作品",
     "empty": "目前還沒有作品。"
+  },
+  "about": {
+    "title": "關於",
+    "unavailable": "目前沒有關於本站的介紹。"
+  },
+  "terms": {
+    "title": "使用條款",
+    "unavailable": "本站目前沒有提供使用條款。",
+    "effectiveDate": "生效日期：{date}",
+    "scopeTitle": "適用範圍",
+    "scope": "本條款由 {owner}（以下稱「站主」）訂定，適用於您瀏覽與閱讀「{site}」上的內容。開始使用本站，即表示您同意本條款。",
+    "copyrightTitle": "著作權",
+    "copyright": "本站的文字、圖片等內容，除另有標示外，著作權屬於站主。未經站主同意，請勿重製、改作或轉載；依法屬於合理使用的引用不在此限，但請註明出處。",
+    "protectedTitle": "受密碼保護的內容",
+    "protected": "部分內容設有密碼，只供站主授權的讀者閱讀；請勿把密碼或內容轉給他人。",
+    "disclaimerTitle": "免責聲明",
+    "disclaimer": "本站內容依現狀提供，站主不保證內容正確、完整或適用於特定目的。外部連結的內容由各該網站負責。",
+    "changesTitle": "條款的變更",
+    "changes": "站主可以隨時修改本條款，修改後的版本自公布於本頁時生效。",
+    "additionalTitle": "站主補充",
+    "contactTitle": "聯絡站主",
+    "contact": "對本條款有疑問，請透過本站的聯絡表單與站主聯繫。"
   }
 }

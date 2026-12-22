@@ -123,6 +123,21 @@ npm run preview
 | `contact.fromName` | 字串，60 字內 | `Contact Form` | 寄出的信的寄件者名稱 |
 | `contact.subjectPrefix` | 字串，40 字內 | `[Contact]` | 寄出的信的主旨前綴 |
 
+**`about` 關於頁（`/about`）**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `about.body` | 可分語系，5000 字內 | `""` | 關於頁的內文（純文字，空一行分段）。空的就沒有關於頁，頁首、頁尾也不列「關於」 |
+
+**`terms` 使用條款（`/terms`）**：站主對讀者的條款。通用條文由 artia 依語系提供，這裡只放站主要填的事實。
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `terms.enabled` | 布林 | `false` | 提供使用條款頁；沒開就沒有這一頁，頁尾也不列連結 |
+| `terms.owner` | 字串，60 字內 | `""` | 訂定條款的站主；空的用 `author.name`，再空用 `site.name` |
+| `terms.effectiveDate` | `YYYY-MM-DD` | `""` | 生效日期；`enabled` 為 `true` 時必填 |
+| `terms.additional` | 可分語系，3000 字內 | `""` | 站主補充的條款（純文字，空一行分段），接在通用條文後面 |
+
 **`hero` 首頁主視覺**
 
 | 欄位 | 型別 | 預設 | 用途 |
@@ -434,7 +449,7 @@ artia/
 │   │   └── content/              # Markdown 內可用的元件
 │   ├── composables/              # useTheme、useArtiaLayout、useContentPage、useContentNavigation…
 │   ├── layouts/                  # default、home、read（聖杯架構）
-│   ├── pages/                    # index、contact、[...slug]（內容頁）
+│   ├── pages/                    # index、works（作品清單）、about、contact、terms、[...slug]（內容頁）
 │   └── utils/                    # 內容查詢、導覽樹、排序、路徑換算（純函式）
 ├── server/
 │   ├── api/                      # 內容 API（密碼保護）、聯絡表單
