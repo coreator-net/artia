@@ -12,6 +12,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
+    "check:secrets": "node scripts/check-public-secrets.mjs",
     "test": "vitest",
     "test:run": "vitest run",
     "test:unit": "vitest run --project unit",

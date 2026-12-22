@@ -6,8 +6,10 @@ dist
 .git
 .gitignore
 *.md
+# 注意：site.config.json 與 content/ 必須在建置脈絡裡（建置時讀），不要排除
 .vscode
 .idea
 *.log
-.env.local
-.env.*.local
+# 機密只在執行期由環境變數帶入，不能進建置脈絡（否則建置時可能被寫進產物）
+.env
+.env.*

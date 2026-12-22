@@ -21,6 +21,8 @@ COPY package*.json ./
 RUN npm ci
 
 # 複製原始碼
+# 建置時會讀 site.config.json（公開設定，驗證不過就建置失敗）與 content/（Arthub 的輸出，被 gitignore，建置前要先放好）
+# 機密（SMTP 帳密、收件／寄件信箱）不在建置脈絡裡（.dockerignore 排除 .env），執行時才由環境變數帶入
 COPY . .
 
 # 建置應用程式

@@ -4,6 +4,9 @@
 # 使用方式：
 #   開發環境：docker-compose up dev
 #   生產環境：docker-compose up -d production
+#
+# 建置前要準備好：site.config.json（公開設定）、content/（Arthub 的輸出）；
+# 機密放 .env（從 .env.example 複製），不會進映像
 # =============================================================================
 
 services:
@@ -18,6 +21,10 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    # 機密（SMTP 帳密、收件／寄件信箱）從 .env 讀，執行期帶入；公開設定在 site.config.json，建置時就定了
+    env_file:
+      - path: .env
+        required: false
     environment:
       - NODE_ENV=production
       - HOST=0.0.0.0
@@ -41,6 +48,9 @@ services:
       - /app/node_modules
     ports:
       - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
     environment:
       - NODE_ENV=development
       - HOST=0.0.0.0
