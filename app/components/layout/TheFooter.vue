@@ -1,8 +1,15 @@
 <script setup lang="ts">
-const { site, contact } = useSiteConfig()
+const config = useSiteConfig()
+const { site } = config
 const text = useSiteText()
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+
+// 與頁首導覽同一組真實頁面；目的地沒有內容（例如聯絡表單關閉）的不列出
+const links = computed(() => [
+  { to: '/about', label: 'nav.about' },
+  { to: '/contact', label: 'nav.contact' },
+].filter(link => isLinkAvailable(link.to, config)))
 </script>
 
 <template>
@@ -19,8 +26,9 @@ const { t } = useI18n()
         <section>
           <h4 :class="themeT('footer-section-title')">{{ t('footer.about') }}</h4>
           <ul :class="themeT('footer-links')">
-            <li><NuxtLinkLocale to="/about" :class="themeT('header-link')">{{ t('nav.about') }}</NuxtLinkLocale></li>
-            <li v-if="contact.enabled"><NuxtLinkLocale to="/contact" :class="themeT('header-link')">{{ t('nav.contact') }}</NuxtLinkLocale></li>
+            <li v-for="link in links" :key="link.to">
+              <NuxtLinkLocale :to="link.to" :class="themeT('header-link')">{{ t(link.label) }}</NuxtLinkLocale>
+            </li>
           </ul>
         </section>
       </nav>

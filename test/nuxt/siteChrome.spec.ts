@@ -65,6 +65,7 @@ describe('useTheme', () => {
 
 describe('HeroSection', () => {
   it('顯示設定的標題、說明與按鈕；站內路徑加上語系前綴的連結', async () => {
+    site().contact.enabled = true
     Object.assign(site().hero, {
       title: '歡迎',
       description: '說明文字',
@@ -78,6 +79,20 @@ describe('HeroSection', () => {
       ['探索', '/content'],
       ['了解', '/contact'],
     ])
+  })
+
+  it('連到聯絡頁的按鈕：聯絡表單關閉時不顯示，開放時顯示', async () => {
+    Object.assign(site().hero, {
+      primary: { label: '探索', to: '/works' },
+      secondary: { label: '聯絡我們', to: '/contact' },
+    })
+    site().contact.enabled = false
+    const closed = await mountSuspended(HeroSection)
+    expect(closed.findAll('a').map(a => a.attributes('href'))).toEqual(['/works'])
+
+    site().contact.enabled = true
+    const open = await mountSuspended(HeroSection)
+    expect(open.findAll('a').map(a => a.attributes('href'))).toEqual(['/works', '/contact'])
   })
 
   it('可分語系的文字換成目前語系（測試環境是預設語系 zh-TW）', async () => {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /**
  * LayoutHeroSection - Hero 區塊
- * 文字與按鈕來自 site.config.json 的 hero；按鈕要文字和連結都有才顯示
+ * 文字與按鈕來自 site.config.json 的 hero；按鈕要文字和連結都有才顯示，
+ * 連到沒有內容的站內頁面（例如聯絡表單關閉時的 /contact）也不顯示
  */
-const { hero } = useSiteConfig()
+const site = useSiteConfig()
+const { hero } = site
 const text = useSiteText()
 const { t: themeT } = useTheme()
 
@@ -16,7 +18,7 @@ const actions = computed(() =>
     { kind: 'secondary', link: hero.secondary },
   ]
     .map(({ kind, link }) => ({ kind, label: text(link.label), to: link.to }))
-    .filter(action => action.label && action.to),
+    .filter(action => action.label && action.to && isLinkAvailable(action.to, site)),
 )
 </script>
 
