@@ -1,0 +1,9 @@
+{
+  // 單元測試會直接匯入 server/utils（需要 #shared 別名與 content.config.ts 產生的集合型別），
+  // 所以以伺服器端 tsconfig 為基礎，只換掉 include
+  "extends": "../../.nuxt/tsconfig.server.json",
+  "include": [
+    "./**/*",
+    "../../.nuxt/content/types.d.ts"
+  ]
+}

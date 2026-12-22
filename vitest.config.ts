@@ -1,30 +1,34 @@
+/**
+ * Vitest 設定（@nuxt/test-utils 官方的雙專案寫法）
+ *
+ * - unit：純函式（排序、導覽樹、受保護內容、聯絡表單、Arthub front matter 轉換），跑在 node 環境
+ * - nuxt：元件與 composable，跑在 Nuxt 執行環境，自動匯入以 mockNuxtImport 替換
+ */
 import { defineConfig } from 'vitest/config'
-import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
+import { defineVitestProject } from '@nuxt/test-utils/config'
 
 export default defineConfig({
-  plugins: [vue()],
   test: {
-    globals: true,
-    environment: 'happy-dom',
-    include: ['**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    exclude: ['node_modules', '.nuxt', 'dist'],
-    setupFiles: ['./tests/setup.ts'],
-    coverage: {
-      reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        '.nuxt/',
-        'dist/',
-        '**/*.d.ts',
-      ],
-    },
-  },
-  resolve: {
-    alias: {
-      '~': resolve(__dirname, './'),
-      '@': resolve(__dirname, './'),
-      '#imports': resolve(__dirname, './tests/mocks/nuxt-imports.ts'),
-    },
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['test/unit/**/*.{test,spec}.ts'],
+          environment: 'node',
+        },
+      },
+      await defineVitestProject({
+        test: {
+          name: 'nuxt',
+          include: ['test/nuxt/**/*.{test,spec}.ts'],
+          environment: 'nuxt',
+          environmentOptions: {
+            nuxt: {
+              domEnvironment: 'happy-dom',
+            },
+          },
+        },
+      }),
+    ],
   },
 })
