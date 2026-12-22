@@ -1,15 +1,8 @@
 <script setup lang="ts">
 /**
  * LayoutSlot - 動態佈局插槽元件
- * 
- * 根據 useArtiaLayout 的設定動態渲染指定位置的元件
- * 支援單一或多個元件（用逗號分隔設定）
- * 支援元件參數（使用 : 分隔）
- * 
- * 格式範例：
- * - navigation - 無參數
- * - navigation:root=/content - 帶參數
- * - navigation:root=/content;title=我的導航 - 多參數
+ *
+ * 依 site.config.json 的 layout.home／layout.read 渲染指定位置的區塊（照設定的順序）
  */
 
 const props = defineProps<{
@@ -19,10 +12,10 @@ const props = defineProps<{
   position: 'top' | 'left' | 'center' | 'right' | 'bottom'
 }>()
 
-const { getParsedSlotConfigs } = useArtiaLayout()
+const { getSlotSections } = useArtiaLayout()
 
-// 取得此位置的所有元件設定（包含 props）
-const slotConfigs = computed(() => getParsedSlotConfigs(props.page, props.position))
+// 此位置要顯示的區塊（包含 props）
+const slotConfigs = computed(() => getSlotSections(props.page, props.position))
 
 const wrapperClass = computed(() => {
   const base = 'flex flex-col gap-6'
@@ -53,16 +46,12 @@ const wrapperClass = computed(() => {
         :root-path="config.props.root"
         :title="config.props.title"
       />
-      <LayoutSidebarBookMenu 
-        v-else-if="config.type === 'bookmenu'" 
-        :title="config.props.title"
-      />
+      <LayoutSidebarBookMenu v-else-if="config.type === 'bookmenu'" />
       <LayoutTableOfContents v-else-if="config.type === 'toc'" />
       <LayoutHistoryTimeline v-else-if="config.type === 'history'" />
       <LayoutHeroSection v-else-if="config.type === 'hero'" />
       <LayoutFeaturedBooks v-else-if="config.type === 'featured'" />
       <LayoutRecentContent v-else-if="config.type === 'recent'" />
-      <!-- none 或無效值則不渲染任何東西 -->
     </template>
   </div>
 </template>

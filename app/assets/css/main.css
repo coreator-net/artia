@@ -15,7 +15,9 @@
    1. 複製 theme-classic.css 為 theme-{name}.css
    2. 修改所有 -theme-classic 為 -theme-{name}
    3. 在本檔開頭加入 @import "./theme-{name}.css";
-   4. 在 .env 設定 NUXT_PUBLIC_THEME="{name}"
+   4. 在 site.config.schema.json 的 theme.name enum 加上 "{name}"
+      （shared/types/siteConfig.ts 的 SiteTheme 也要加）
+   5. 在 site.config.json 設定 "theme": { "name": "{name}" }
    ========================================================================== */
 
 @import "tailwindcss";

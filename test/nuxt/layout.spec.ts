@@ -1,39 +1,85 @@
 /**
  * 佈局設定（useArtiaLayout）與佈局插槽（LayoutSlot）
- * 設定字串格式：元件[:key=value;key=value]，多個元件以逗號分隔
+ * 來源是 site.config.json 的 layout.home／layout.read（陣列順序就是顯示順序）與 navigation
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import LayoutSlot from '~/components/layout/LayoutSlot.vue'
+import type { SiteConfig } from '#shared/types/siteConfig'
 
-const setSlot = (key: string, value: string) => {
-  (useRuntimeConfig().public as Record<string, unknown>)[key] = value
-}
+const site = () => useAppConfig().site
+let original: Pick<SiteConfig, 'layout' | 'navigation'>
+
+beforeEach(() => {
+  original = structuredClone({ layout: toRaw(site().layout), navigation: toRaw(site().navigation) })
+})
 
 afterEach(() => {
-  setSlot('layoutHomeLeft', '')
-  setSlot('layoutReadCenter', '')
+  Object.assign(site().layout, original.layout)
+  Object.assign(site().navigation, original.navigation)
 })
 
 describe('useArtiaLayout', () => {
-  it('解析多個元件與參數；布林字串轉成布林；無效名稱與 none 略過', () => {
-    setSlot('layoutHomeLeft', 'navigation:root=/content;title=導覽;hideEmptyTitle=true, Author ,none,bogus')
-    const { getParsedSlotConfigs, getSlotComponents, isSlotEnabled } = useArtiaLayout()
+  it('依 area 分組、照陣列順序；visible: false 的不顯示', () => {
+    site().layout.home = [
+      { kind: 'author', area: 'left', visible: true },
+      { kind: 'hero', area: 'center', visible: true },
+      { kind: 'navigation', area: 'left', visible: true },
+      { kind: 'recent', area: 'center', visible: false },
+    ]
+    const { getSlotSections, isSlotEnabled } = useArtiaLayout()
 
-    expect(getParsedSlotConfigs('home', 'left')).toEqual([
-      { type: 'navigation', props: { root: '/content', title: '導覽', hideEmptyTitle: true } },
-      { type: 'author', props: {} },
-    ])
-    expect(getSlotComponents('home', 'left')).toEqual(['LayoutSidebarNav', 'LayoutSidebarAuthor'])
-    expect(isSlotEnabled('home', 'left')).toBe(true)
+    expect(getSlotSections('home', 'left').map(s => s.type)).toEqual(['author', 'navigation'])
+    expect(getSlotSections('home', 'center').map(s => s.type)).toEqual(['hero'])
+    expect(isSlotEnabled('home', 'right')).toBe(false)
   })
 
-  it('沒設定（空字串、全空白）時該位置停用', () => {
-    setSlot('layoutHomeLeft', '   ')
-    const { isSlotEnabled, hasLeftSidebar, getRawSlotConfig } = useArtiaLayout()
+  it('作品導覽帶著 navigation.root／title；其他區塊沒有參數', () => {
+    site().layout.home = [
+      { kind: 'navigation', area: 'left', visible: true },
+      { kind: 'author', area: 'left', visible: true },
+    ]
+    Object.assign(site().navigation, { root: '/content', title: '所有作品' })
+    const { getSlotSections } = useArtiaLayout()
+    expect(getSlotSections('home', 'left')).toEqual([
+      { type: 'navigation', props: { root: '/content', title: '所有作品' } },
+      { type: 'author', props: {} },
+    ])
+  })
+
+  it('導覽標題可分語系，換成目前語系的字', () => {
+    site().layout.home = [{ kind: 'navigation', area: 'left', visible: true }]
+    Object.assign(site().navigation, { root: '', title: { 'zh-TW': '作品', en: 'Works' } })
+    const { getSlotSections } = useArtiaLayout()
+    expect(getSlotSections('home', 'left')[0]!.props.title).toBe('作品')
+  })
+
+  it('某一側全部收起來時，該側邊欄停用', () => {
+    site().layout.read = [
+      { kind: 'bookmenu', area: 'left', visible: false },
+      { kind: 'toc', area: 'right', visible: true },
+    ]
+    const { hasLeftSidebar, hasRightSidebar } = useArtiaLayout()
+    expect(hasLeftSidebar('read')).toBe(false)
+    expect(hasRightSidebar('read')).toBe(true)
+  })
+
+  it('首頁與閱讀頁各自獨立', () => {
+    site().layout.home = []
+    site().layout.read = [{ kind: 'toc', area: 'left', visible: true }]
+    const { isSlotEnabled } = useArtiaLayout()
     expect(isSlotEnabled('home', 'left')).toBe(false)
-    expect(hasLeftSidebar('home')).toBe(false)
-    expect(getRawSlotConfig('home', 'left')).toBe('none')
+    expect(isSlotEnabled('read', 'left')).toBe(true)
+  })
+
+  it('預設設定（site.config.json）：首頁左導覽、中間 hero＋recent、右作者＋精選；閱讀頁左章節、右目錄＋歷史', () => {
+    const { getSlotSections } = useArtiaLayout()
+    const types = (page: 'home' | 'read', area: 'left' | 'center' | 'right') => getSlotSections(page, area).map(s => s.type)
+    expect(types('home', 'left')).toEqual(['navigation'])
+    expect(types('home', 'center')).toEqual(['hero', 'recent'])
+    expect(types('home', 'right')).toEqual(['author', 'featured'])
+    expect(types('read', 'left')).toEqual(['bookmenu'])
+    expect(types('read', 'right')).toEqual(['toc', 'history'])
   })
 })
 
@@ -45,8 +91,12 @@ describe('LayoutSlot', () => {
     LayoutRecentContent: { template: '<div class="stub-recent" />' },
   }
 
-  it('依設定順序渲染元件，並把參數傳給元件', async () => {
-    setSlot('layoutHomeLeft', 'author,navigation:root=/content;title=導覽')
+  it('依設定順序渲染元件，並把導覽的參數傳給元件', async () => {
+    site().layout.home = [
+      { kind: 'author', area: 'left', visible: true },
+      { kind: 'navigation', area: 'left', visible: true },
+    ]
+    Object.assign(site().navigation, { root: '/content', title: '導覽' })
     const wrapper = await mountSuspended(LayoutSlot, { props: { page: 'home', position: 'left' }, global: { stubs } })
 
     const rendered = wrapper.findAll('.stub-author, .stub-nav').map(el => el.classes()[0])
@@ -55,14 +105,17 @@ describe('LayoutSlot', () => {
   })
 
   it('左右欄固定寬度，避免內容撐開側邊欄', async () => {
-    setSlot('layoutHomeLeft', 'author')
+    site().layout.home = [{ kind: 'author', area: 'left', visible: true }]
     const wrapper = await mountSuspended(LayoutSlot, { props: { page: 'home', position: 'left' }, global: { stubs } })
     expect(wrapper.find('div').classes()).toEqual(expect.arrayContaining(['w-56', 'shrink-0']))
   })
 
   it('中間欄撐滿寬度；多個元件包在同一個根節點裡（上下排而不是左右排）', async () => {
-    setSlot('layoutReadCenter', 'hero,recent')
-    const wrapper = await mountSuspended(LayoutSlot, { props: { page: 'read', position: 'center' }, global: { stubs } })
+    site().layout.home = [
+      { kind: 'hero', area: 'center', visible: true },
+      { kind: 'recent', area: 'center', visible: true },
+    ]
+    const wrapper = await mountSuspended(LayoutSlot, { props: { page: 'home', position: 'center' }, global: { stubs } })
     const root = wrapper.find('div')
     expect(root.classes()).toContain('w-full')
     expect(root.element.children).toHaveLength(2)

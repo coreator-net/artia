@@ -4,7 +4,7 @@
    經典主題 - 極簡線條風格
    白底 + 透明元件 + 線條裝飾，hover 使用淡色背景
    
-   使用方式：在 .env 中設定 NUXT_PUBLIC_THEME="classic"
+   使用方式：在 site.config.json 設定 "theme": { "name": "classic" }（預設）
    
    命名規則：artia-{component}-{element?}-theme-classic
    ========================================================================== */

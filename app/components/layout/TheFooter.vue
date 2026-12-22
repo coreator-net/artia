@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const config = useRuntimeConfig()
+const { site } = useSiteConfig()
+const text = useSiteText()
 const { t: themeT } = useTheme()
 </script>
 
@@ -9,8 +10,8 @@ const { t: themeT } = useTheme()
       <nav :class="themeT('footer-grid')">
         <!-- Brand -->
         <address :class="themeT('footer-brand')">
-          <strong :class="themeT('footer-brand-name')">{{ config.public.siteName }}</strong>
-          <p :class="themeT('text-body')">{{ config.public.siteSlogan }}</p>
+          <strong :class="themeT('footer-brand-name')">{{ site.name }}</strong>
+          <p :class="themeT('text-body')">{{ text(site.slogan) }}</p>
         </address>
 
         <!-- Links -->
@@ -25,7 +26,7 @@ const { t: themeT } = useTheme()
       </nav>
 
       <p :class="themeT('footer-copyright')">
-        {{ config.public.copyright }}
+        {{ text(site.copyright) }}
       </p>
     </section>
   </footer>

@@ -1,23 +1,40 @@
 <script setup lang="ts">
 /**
  * LayoutHeroSection - Hero 區塊
- * 用於 layout 系統的可配置元件
+ * 文字與按鈕來自 site.config.json 的 hero；按鈕要文字和連結都有才顯示
  */
-const config = useRuntimeConfig()
+const { hero } = useSiteConfig()
+const text = useSiteText()
 const { t: themeT } = useTheme()
+
+/** 完整網址直接連；站內路徑交給 NuxtLinkLocale 加上目前語系的前綴 */
+const isExternal = (to: string) => /^https?:\/\//.test(to)
+
+const actions = computed(() =>
+  [
+    { kind: 'primary', link: hero.primary },
+    { kind: 'secondary', link: hero.secondary },
+  ]
+    .map(({ kind, link }) => ({ kind, label: text(link.label), to: link.to }))
+    .filter(action => action.label && action.to),
+)
 </script>
 
 <template>
   <header :class="themeT('hero')">
-    <h1 :class="themeT('hero-title')">{{ config.public.heroTitle }}</h1>
+    <h1 :class="themeT('hero-title')">{{ text(hero.title) }}</h1>
     <p :class="themeT('hero-desc')">
-      {{ config.public.heroDescription }}
+      {{ text(hero.description) }}
     </p>
-    <nav :class="themeT('hero-actions')">
-      <NuxtLinkLocale to="/" :class="themeT('btn-primary')">
-        {{ config.public.heroCtaPrimary }}
-      </NuxtLinkLocale>
-      <button :class="themeT('btn-secondary')">{{ config.public.heroCtaSecondary }}</button>
+    <nav v-if="actions.length > 0" :class="themeT('hero-actions')">
+      <template v-for="action in actions" :key="action.kind">
+        <NuxtLink v-if="isExternal(action.to)" :to="action.to" external :class="themeT(`btn-${action.kind}`)">
+          {{ action.label }}
+        </NuxtLink>
+        <NuxtLinkLocale v-else :to="action.to" :class="themeT(`btn-${action.kind}`)">
+          {{ action.label }}
+        </NuxtLinkLocale>
+      </template>
     </nav>
   </header>
 </template>

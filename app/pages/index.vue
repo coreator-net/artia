@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 首頁
- * 使用 home layout，內容由 .env 中的 LAYOUT_HOME_* 設定決定
+ * 使用 home layout，各位置的區塊由 site.config.json 的 layout.home 決定
  */
 definePageMeta({
   layout: 'home'

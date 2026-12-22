@@ -5,7 +5,7 @@ import type { ContentCollectionItem } from '@nuxt/content'
  * LayoutRecentContent - 最新內容區塊
  * 用於 layout 系統的可配置元件，清單式顯示，支援無限載入與搜尋
  */
-const config = useRuntimeConfig()
+const { home } = useSiteConfig()
 const { t: themeT } = useTheme()
 const { t, locale } = useI18n()
 
@@ -73,11 +73,8 @@ const clearSearch = () => {
 const isSearchMode = computed(() => searchQuery.value.trim().length > 0)
 
 // ========== 最新內容相關 ==========
-// 從 .env 取得每頁顯示筆數
-const pageSize = computed(() => {
-  const limit = parseInt(config.public.recentLimit as string, 10)
-  return isNaN(limit) ? 6 : limit
-})
+// 每頁顯示筆數（site.config.json 的 home.recentLimit，schema 保證是 1～50 的整數）
+const pageSize = computed(() => home.recentLimit)
 
 // 當前頁數
 const currentPage = ref(1)

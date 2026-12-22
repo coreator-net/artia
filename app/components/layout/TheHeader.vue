@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const config = useRuntimeConfig()
+const { site } = useSiteConfig()
 const { t: themeT } = useTheme()
 const { t, locale, locales } = useI18n()
 
@@ -14,7 +14,7 @@ const otherLocales = computed(() => locales.value.filter(l => l.code !== locale.
         <!-- Logo -->
         <li>
           <NuxtLinkLocale to="/" :class="themeT('header-logo')">
-            {{ config.public.siteName }}
+            {{ site.name }}
           </NuxtLinkLocale>
         </li>
 

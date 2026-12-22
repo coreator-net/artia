@@ -5,16 +5,13 @@
  */
 import { findFirstPagePath } from '~/utils/contentTree'
 
-const config = useRuntimeConfig()
+const { home } = useSiteConfig()
+const text = useSiteText()
 const { t: themeT } = useTheme()
 const { t, locale } = useI18n()
 
-// 從 .env 取得精選書籍代碼
-const featuredBookCodes = computed(() => {
-  const codes = config.public.featuredBookCodes as string
-  if (!codes) return []
-  return codes.split(',').map(c => c.trim()).filter(Boolean)
-})
+// 精選書籍代碼（site.config.json 的 home.featuredBookCodes）
+const featuredBookCodes = computed(() => home.featuredBookCodes)
 
 // 查詢所有 type: book 的介紹檔（最近更新的在前）
 const { data: allBooks } = await useAsyncData(
@@ -64,7 +61,7 @@ const parseSimpleMarkdown = (text: string): string => {
 
 <template>
   <section v-if="booksWithFirstPage && booksWithFirstPage.length > 0" :class="themeT('featured-section')">
-    <h2 :class="themeT('section-title')">{{ config.public.sectionFeatured }}</h2>
+    <h2 :class="themeT('section-title')">{{ text(home.featuredTitle) || t('section.featured') }}</h2>
 
     <ul :class="themeT('featured-list')">
       <li v-for="book in booksWithFirstPage" :key="book.path">

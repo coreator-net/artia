@@ -17,8 +17,8 @@
  */
 
 export const useTheme = () => {
-  const config = useRuntimeConfig()
-  const themeName = computed(() => config.public.theme || 'classic')
+  const site = useSiteConfig()
+  const themeName = computed(() => site.theme.name)
 
   /**
    * 生成主題 class name

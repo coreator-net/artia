@@ -1,5 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { loadSiteConfig } from './site-config'
+import { buildSiteHead } from './site-config/head'
+
+// 網站的公開設定只有這一份來源：repo 根目錄的 site.config.json。
+// 驗證不過就在這裡丟錯，建置直接停下來（訊息會列出哪個欄位、哪裡錯）。
+// 機密（SMTP 帳密、收件／寄件信箱）不在這份檔案裡，照舊從部署的環境變數讀。
+const siteConfig = loadSiteConfig(fileURLToPath(new URL('./site.config.json', import.meta.url)))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-22',
@@ -38,10 +46,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   typescript: {
-    // 本地模組（modules/*/）不在 Nuxt 預設的 node tsconfig 範圍內，補進來一起型別檢查
+    // 本地模組（modules/*/）與建置時讀設定的 site-config/ 不在 Nuxt 預設的 node tsconfig 範圍內，補進來一起型別檢查
     // （test/unit/ 會用到伺服器端與集合型別，另有 test/unit/tsconfig.json）
     nodeTsConfig: {
-      include: ['../modules/**/*'],
+      include: ['../modules/**/*', '../site-config/**/*', '../shared/types/appConfig.d.ts'],
     },
     // shared/ 的內容 API 型別建立在 content.config.ts 產生的集合型別上
     sharedTsConfig: {
@@ -73,138 +81,27 @@ export default defineNuxtConfig({
       { code: 'zh-TW', language: 'zh-TW', name: '繁體中文', file: 'zh-TW.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
     ],
-    defaultLocale: (process.env.NUXT_PUBLIC_DEFAULT_LOCALE || 'zh-TW') as 'zh-TW' | 'en',
+    defaultLocale: siteConfig.site.locale,
+    // canonical、hreflang、og:url 的網址前綴（app/app.vue）；site.url 沒設定就不輸出這些
+    baseUrl: siteConfig.site.url.replace(/\/+$/, ''),
     // 預設語系不帶前綴（網址與升級前相同），其他語系加前綴（/en/…），每個語系都有可索引的網址
     strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
   },
 
-  // 應用程式設定
+  // 全站共用的 <head>：由 site.config.json 組出來（site-config/head.ts）；跟著語系或頁面變的在 app/app.vue
   app: {
-    head: {
-      title: process.env.NUXT_PUBLIC_SITE_NAME || 'Artia',
-      meta: [
-        { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: process.env.NUXT_PUBLIC_SITE_DESCRIPTION || '' },
-        // Google Search Console 驗證
-        ...(process.env.NUXT_PUBLIC_GSC_VERIFICATION 
-          ? [{ name: 'google-site-verification', content: process.env.NUXT_PUBLIC_GSC_VERIFICATION }] 
-          : []),
-        // Open Graph
-        { property: 'og:type', content: 'website' },
-        { property: 'og:site_name', content: process.env.NUXT_PUBLIC_SITE_NAME || 'Artia' },
-        { property: 'og:title', content: process.env.NUXT_PUBLIC_SITE_TITLE || '' },
-        { property: 'og:description', content: process.env.NUXT_PUBLIC_SITE_DESCRIPTION || '' },
-        ...(process.env.NUXT_PUBLIC_OG_IMAGE 
-          ? [{ property: 'og:image', content: process.env.NUXT_PUBLIC_OG_IMAGE }] 
-          : []),
-        ...(process.env.NUXT_PUBLIC_SITE_URL 
-          ? [{ property: 'og:url', content: process.env.NUXT_PUBLIC_SITE_URL }] 
-          : []),
-        // Twitter Card
-        { name: 'twitter:card', content: process.env.NUXT_PUBLIC_TWITTER_CARD || 'summary_large_image' },
-        { name: 'twitter:title', content: process.env.NUXT_PUBLIC_SITE_TITLE || '' },
-        { name: 'twitter:description', content: process.env.NUXT_PUBLIC_SITE_DESCRIPTION || '' },
-        ...(process.env.NUXT_PUBLIC_OG_IMAGE 
-          ? [{ name: 'twitter:image', content: process.env.NUXT_PUBLIC_OG_IMAGE }] 
-          : []),
-      ],
-      link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        ...(process.env.NUXT_PUBLIC_SITE_URL 
-          ? [{ rel: 'canonical' as const, href: process.env.NUXT_PUBLIC_SITE_URL }] 
-          : []),
-      ],
-      script: [
-        // Google Analytics 4
-        ...(process.env.NUXT_PUBLIC_GA_ID ? [
-          { src: `https://www.googletagmanager.com/gtag/js?id=${process.env.NUXT_PUBLIC_GA_ID}`, async: true },
-          { innerHTML: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${process.env.NUXT_PUBLIC_GA_ID}');` },
-        ] : []),
-        // Google Tag Manager
-        ...(process.env.NUXT_PUBLIC_GTM_ID ? [
-          { innerHTML: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0], j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src= 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f); })(window,document,'script','dataLayer','${process.env.NUXT_PUBLIC_GTM_ID}');` },
-        ] : []),
-        // Google AdSense
-        ...(process.env.NUXT_PUBLIC_ADSENSE_ID ? [
-          { src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NUXT_PUBLIC_ADSENSE_ID}`, async: true, crossorigin: 'anonymous' as const },
-        ] : []),
-      ],
-    },
+    head: buildSiteHead(siteConfig),
   },
 
-  // 環境變數配置
-  // 預設值定義 - .env 中的 NUXT_PUBLIC_* 會自動覆蓋這些值
+  // 可公開的網站設定：建置時從 site.config.json 讀進來，元件用 useSiteConfig() 讀。
+  // 放 appConfig 而不是 runtimeConfig.public：appConfig 不吃環境變數覆寫，site.config.json 才是唯一的來源。
+  appConfig: {
+    site: siteConfig,
+  },
+
+  // 只放機密：伺服器端才讀得到，執行時由同名環境變數 NUXT_MAIL_FROM_EMAIL 帶入（不在建置時寫死）
   runtimeConfig: {
-    // 私有設定（僅伺服器端可用）
-    contactEnabled: process.env.NUXT_CONTACT_ENABLED || 'false',
-    mailFromName: process.env.NUXT_MAIL_FROM_NAME || 'Contact Form',
-    mailFromEmail: process.env.NUXT_MAIL_FROM_EMAIL || '',
-    mailSubjectPrefix: process.env.NUXT_MAIL_SUBJECT_PREFIX || '[Contact]',
-    
-    public: {
-      // 全域設定
-      theme: '',
-      siteName: '',
-      siteSlogan: '',
-      siteUrl: '',
-      defaultLocale: 'zh-TW',
-      copyright: '',
-      
-      // 佈局系統
-      layoutHomeTop: '',
-      layoutHomeLeft: '',
-      layoutHomeCenter: '',
-      layoutHomeRight: '',
-      layoutHomeBottom: '',
-      layoutReadTop: '',
-      layoutReadLeft: '',
-      layoutReadCenter: '',
-      layoutReadRight: '',
-      layoutReadBottom: '',
-      
-      // 元件：Hero
-      heroTitle: '',
-      heroDescription: '',
-      heroCtaPrimary: '',
-      heroCtaSecondary: '',
-      
-      // 元件：Author
-      authorName: '',
-      authorBio: '',
-      authorAvatar: '',
-      
-      // 元件：Featured
-      sectionFeatured: '',
-      featuredBookCodes: '',
-      
-      // 元件：Recent
-      recentLimit: '',
-      
-      // 評論系統
-      commentsEnabled: '',
-      commentsProvider: '',
-      disqusShortname: '',
-      
-      // SEO
-      ogImage: '',
-      twitterCard: '',
-      
-      // 社群媒體
-      socialTwitter: '',
-      socialFacebook: '',
-      socialInstagram: '',
-      socialGithub: '',
-      socialDiscord: '',
-      socialYoutube: '',
-      
-      // Google 服務
-      gaId: '',
-      gscVerification: '',
-      adsenseId: '',
-      adsenseAutoAds: '',
-      gtmId: '',
-    },
+    mailFromEmail: '',
   },
 })
