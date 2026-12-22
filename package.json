@@ -18,6 +18,8 @@
     "test:unit": "vitest run --project unit",
     "test:nuxt": "vitest run --project nuxt",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
     "docker:build": "docker build -t artia .",
     "docker:run": "docker run -p 3000:3000 artia",
     "docker:up": "docker-compose up -d production",
@@ -35,7 +37,9 @@
     "vue-router": "^5.7.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/test-utils": "^4.5.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/nodemailer": "^8.0.0",

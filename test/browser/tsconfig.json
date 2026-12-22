@@ -1,0 +1,5 @@
+{
+  // 瀏覽器 e2e（Playwright）在 node 跑，打建置好的測試站，不匯入 app、server 的程式
+  "extends": "../../.nuxt/tsconfig.node.json",
+  "include": ["./**/*"]
+}

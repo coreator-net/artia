@@ -380,6 +380,49 @@ artia-{component}-{element?}-theme-classic
 
 詳細的主題文件請參考 [docs/THEMING.md](docs/THEMING.md)。
 
+## 🧪 測試
+
+### 單元與元件測試（Vitest）
+
+```bash
+npm test             # unit 與 nuxt 兩組（跑完就結束；監看模式用 npm run test:watch）
+npm run test:unit    # 純函式（node 環境）
+npm run test:nuxt    # 元件、composable（Nuxt 環境）
+```
+
+### 瀏覽器端對端測試（Playwright）
+
+跟 `npm test` 裡的 HTTP 整合測試（`test/e2e`，埠 3101）分工：那邊直接打 HTTP 驗證 API、狀態碼、轉址與資料外流；
+這邊（`test/browser`）用瀏覽器看畫面上的行為：閱讀、目錄、語系切換、密碼解鎖、聯絡表單、手機版、無障礙（axe）。
+
+以 [`@nuxt/test-utils/playwright`](https://nuxt.com/docs/getting-started/testing#testing-with-playwright-test-runner) 起正式 build 的站，用 Chromium 實際操作頁面。
+
+```bash
+# 第一次：安裝 Chromium（裝在使用者目錄，不會進 repo）
+npm run test:e2e:install
+
+# 建置測試站並跑全部 e2e
+npm run test:e2e
+
+# 只跑某一個檔案、或某個名稱
+npx playwright test test/browser/reading.spec.ts
+npx playwright test -g "語系切換"
+
+# 沒改 app、只改測試時，沿用上一次的 build
+E2E_SKIP_BUILD=1 npm run test:e2e     # PowerShell：$env:E2E_SKIP_BUILD='1'; npm run test:e2e
+
+# 失敗時看 trace
+npx playwright show-trace test-results/<測試資料夾>/trace.zip
+```
+
+- **測試站**：`test/fixtures/browser-site` 以 Nuxt layer 延伸本專案，網站設定換成 `test/fixtures/browser-site/site.config.e2e.json`（不動根目錄的 `site.config.json`），內容換成 `test/fixtures/browser-site/content` 的測試資料（不讀 `content/` 的正式內容）。
+- **郵件**：globalSetup 用 `test/e2e/fakeSmtp.ts` 在 127.0.0.1 起一個假 SMTP（埠由系統指定），站台照正式流程用 nodemailer 寄過去，不會真的寄信；收件人等測試用地址都是 `example.invalid`。
+- **埠**：固定 `3102`，同一時間只起一個伺服器（`workers: 1`）；跑之前請確認 3102 沒被占用。
+- **變體**：建置期的設定差異（例如聯絡表單關閉）寫在 `test/fixtures/browser-site/nuxt.config.ts` 的 `VARIANTS`，每個變體各建置一份到 `test/fixtures/browser-site/.output/<變體>`。
+- **project**：`site`（大部分測試，用 `default` 變體）、`contact-disabled`（`contact.enabled: false` 的變體）。
+- **`test.fixme`**：照「正確的行為」寫、但目前 app 還沒做到的測試；註解寫明是哪個 bug。修好後拿掉 `fixme` 就會守住。
+- **CI**：`npm ci && npx playwright install --with-deps chromium && npm run test:e2e`（CI 會設 `CI=1`：失敗重試一次、輸出 HTML 報告到 `playwright-report/`）。
+
 ## 📁 專案結構
 
 ```
@@ -408,7 +451,10 @@ artia/
 │   ├── unit/                     # 純函式單元測試（node 環境）
 │   ├── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
 │   ├── e2e/                      # 整合測試：建置 fixtures/site 後起站，從 HTTP 驗證（埠 3101）
-│   └── fixtures/site/            # 整合測試站（繼承本專案，內容換成測試專用）
+│   ├── browser/                  # 瀏覽器 e2e（Playwright）：建置 fixtures/browser-site 後起站，看畫面（埠 3102）
+│   └── fixtures/
+│       ├── site/                 # 整合測試站（繼承本專案，內容換成測試專用）
+│       └── browser-site/         # 瀏覽器 e2e 的測試站（同上，另有聯絡表單關閉的變體）
 ├── docs/                         # 設定、佈局、主題、部署文件
 ├── site.config.json              # 網站設定（可公開的部分）
 ├── site.config.schema.json       # 網站設定的格式正本（JSON Schema）

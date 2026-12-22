@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../site.config.schema.json",
+  "version": 1,
+  "site": {
+    "name": "Artia E2E",
+    "slogan": { "zh-TW": "e2e 標語", "en": "e2e slogan" },
+    "description": { "zh-TW": "e2e 測試站", "en": "e2e test site" },
+    "url": "http://127.0.0.1:3102",
+    "locale": "zh-TW",
+    "copyright": "© e2e"
+  },
+  "theme": { "name": "classic" },
+  "author": { "name": "E2E Author", "bio": "e2e bio", "avatar": "" },
+  "contact": { "enabled": true, "fromName": "Artia E2E", "subjectPrefix": "[e2e]" },
+  "hero": {
+    "title": { "zh-TW": "Hero E2E", "en": "Hero E2E (en)" },
+    "description": "e2e hero description",
+    "primary": { "label": { "zh-TW": "探索作品", "en": "Explore" }, "to": "/content" },
+    "secondary": { "label": { "zh-TW": "聯絡我們", "en": "Contact" }, "to": "/contact" }
+  },
+  "home": {
+    "featuredTitle": "Featured E2E",
+    "featuredBookCodes": [],
+    "recentLimit": 3
+  },
+  "navigation": { "root": "/content", "title": "" },
+  "layout": {
+    "home": [
+      { "kind": "navigation", "area": "left", "visible": true },
+      { "kind": "hero", "area": "center", "visible": true },
+      { "kind": "recent", "area": "center", "visible": true },
+      { "kind": "author", "area": "right", "visible": true },
+      { "kind": "featured", "area": "right", "visible": true }
+    ],
+    "read": [
+      { "kind": "bookmenu", "area": "left", "visible": true },
+      { "kind": "toc", "area": "right", "visible": true },
+      { "kind": "history", "area": "right", "visible": true }
+    ]
+  },
+  "seo": { "title": "", "ogImage": "", "twitterCard": "summary_large_image" },
+  "analytics": { "ga4Id": "", "gtmId": "", "searchConsoleVerification": "", "adsenseClient": "" }
+}

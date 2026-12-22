@@ -33,3 +33,6 @@ logs
 !/modules/
 
 pnpm-lock.yaml
+# Playwright e2e 輸出
+test-results
+playwright-report
