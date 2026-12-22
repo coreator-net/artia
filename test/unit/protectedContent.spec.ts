@@ -118,9 +118,10 @@ describe('slugToContentPath', () => {
     expect(slugToContentPath(['content', 'a'])).toBe('/content/a')
   })
 
-  it('沒有參數時是 /index', () => {
-    expect(slugToContentPath(undefined)).toBe('/index')
-    expect(slugToContentPath('')).toBe('/index')
+  it('沒有參數時是 /（與前端的 contentPathFromSlug 相同）', () => {
+    expect(slugToContentPath(undefined)).toBe('/')
+    expect(slugToContentPath('')).toBe('/')
+    expect(slugToContentPath([])).toBe('/')
   })
 })
 

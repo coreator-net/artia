@@ -20,13 +20,13 @@ export function isPasswordMatch(password: string, passwordHash: string): boolean
 /**
  * catch-all 路由參數 → 內容路徑
  * - 陣列或以 / 串起的字串都接受，每一段做 URL 解碼（中文、空白）
- * - 沒有參數時回傳 /index（與 v2 行為相同）
+ * - 沒有參數時回傳 /（與前端的 contentPathFromSlug 一致；Content v3 的 index.md 路徑就是 /）
  */
 export function slugToContentPath(slug: string | string[] | undefined): string {
   const segments = (Array.isArray(slug) ? slug : (slug ?? '').split('/'))
     .filter(Boolean)
     .map(segment => decodeURIComponent(segment))
-  return segments.length > 0 ? `/${segments.join('/')}` : '/index'
+  return segments.length > 0 ? `/${segments.join('/')}` : '/'
 }
 
 /** 取路徑最後一段，作為 Arthub ID 的備援查詢 */

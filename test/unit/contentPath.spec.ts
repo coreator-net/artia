@@ -31,6 +31,17 @@ describe('contentApiUrl', () => {
     expect(contentApiUrl('/')).toBe('/api/content/')
   })
 
+  it('前端與伺服器端對同一個路由參數給出同一條內容路徑（包含首頁）', () => {
+    for (const slug of [undefined, '', [], ['content', 'a'], 'content/a/']) {
+      expect(slugToContentPath(slug), JSON.stringify(slug)).toBe(contentPathFromSlug(slug))
+    }
+  })
+
+  it('根目錄打到 API 後，伺服器端拿回 /', () => {
+    const slug = contentApiUrl('/').replace(/^\/api\/content\/?/, '')
+    expect(slugToContentPath(slug)).toBe('/')
+  })
+
   it('伺服器端解碼後拿回原本的內容路徑', () => {
     const contentPath = '/content/劊子手：晚頓悟的仁者無敵/1. 測試_0'
     const slug = contentApiUrl(contentPath).replace(/^\/api\/content\//, '')
