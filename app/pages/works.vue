@@ -18,7 +18,7 @@ useSeoMeta({
     <h1 :class="themeT('contact-title')">{{ t('works.title') }}</h1>
     <ul v-if="books.length > 0" :class="themeT('featured-list')">
       <li v-for="book in books" :key="book.path">
-        <LayoutBookCard :book="book" />
+        <LayoutBookCard :book="book" :heading-level="2" />
       </li>
     </ul>
     <p v-else :class="themeT('text-body')">{{ t('works.empty') }}</p>
