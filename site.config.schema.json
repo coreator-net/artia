@@ -1,0 +1,515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/coreator-net/artia/develop/site.config.schema.json",
+  "title": "Artia site.config.json",
+  "description": "Artia 網站的公開設定。這份 schema 是正本（arthub「我的 Artia」也讀它）；artia 建置時用它驗證 site.config.json，驗不過就建置失敗。缺的欄位用這裡的 default 補上。標示「可分語系」的文字欄位可以是一個字串（各語系共用），也可以是 {\"zh-TW\": \"…\", \"en\": \"…\"}（缺的語系用 site.locale 那一個）。機密（SMTP 帳密、收件信箱、寄件信箱）不放進來，留在部署的環境變數：這個 repo 是公開的。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "site"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "給編輯器找格式說明用；artia 不讀它。"
+    },
+    "version": {
+      "const": 1,
+      "description": "格式的版本。不相容的改動才加一。"
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "\\S",
+          "description": "站名：頁面 <title>、og:site_name、頁首 Logo、頁尾。"
+        },
+        "slogan": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 120,
+          "description": "標語：頁尾站名下方。（可分語系）"
+        },
+        "description": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 300,
+          "description": "網站描述：<meta name=description>、og:description、twitter:description。（可分語系）"
+        },
+        "url": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^https?:\\/\\/[^\\s/$.?#][^\\s]*$)",
+          "description": "正式網址（http/https）：og:url、<link rel=canonical>。空的就不輸出。"
+        },
+        "locale": {
+          "type": "string",
+          "enum": [
+            "zh-TW",
+            "en"
+          ],
+          "default": "zh-TW",
+          "description": "預設語系：網址不帶前綴的那個語系；其他語系帶前綴（/en/…、/zh-TW/…）。"
+        },
+        "copyright": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 120,
+          "description": "頁尾的版權文字。（可分語系）"
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "classic",
+            "dark"
+          ],
+          "default": "classic",
+          "description": "主題（app/assets/css/theme-*.css）。"
+        }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "",
+          "maxLength": 60,
+          "description": "作者區塊的名字；沒有頭像時取第一個字當頭像。"
+        },
+        "bio": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 300,
+          "description": "作者區塊的簡介。（可分語系）"
+        },
+        "avatar": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^(https?:\\/\\/[^\\s/$.?#][^\\s]*|\\/[^\\s]*)$)",
+          "description": "頭像：完整網址或站內路徑（/avatar.png）。"
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "開放聯絡表單。信寄去哪、用哪個帳號寄，由部署環境變數決定（機密）。"
+        },
+        "fromName": {
+          "type": "string",
+          "default": "Contact Form",
+          "maxLength": 60,
+          "description": "寄出的信的寄件者名稱。"
+        },
+        "subjectPrefix": {
+          "type": "string",
+          "default": "[Contact]",
+          "maxLength": 40,
+          "description": "寄出的信的主旨前綴。"
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 80,
+          "description": "首頁主視覺的標題。（可分語系）"
+        },
+        "description": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 300,
+          "description": "首頁主視覺的說明。（可分語系）"
+        },
+        "primary": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "主要按鈕：文字和連結都有才顯示。",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/localized",
+              "type": [
+                "string",
+                "object"
+              ],
+              "default": "",
+              "maxLength": 30,
+              "description": "按鈕文字（可分語系）。空的就不顯示。"
+            },
+            "to": {
+              "$ref": "#/$defs/linkTarget",
+              "default": ""
+            }
+          }
+        },
+        "secondary": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "次要按鈕：文字和連結都有才顯示。",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/localized",
+              "type": [
+                "string",
+                "object"
+              ],
+              "default": "",
+              "maxLength": 30,
+              "description": "按鈕文字（可分語系）。空的就不顯示。"
+            },
+            "to": {
+              "$ref": "#/$defs/linkTarget",
+              "default": ""
+            }
+          }
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "featuredTitle": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 60,
+          "description": "精選作品區塊的標題；空的用語系檔的預設字（可分語系）"
+        },
+        "featuredBookCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\w-]+$"
+          },
+          "uniqueItems": true,
+          "default": [],
+          "description": "精選哪幾本書（書的代號，front matter 的 bookCode），照這個順序；空的就顯示最近更新的書。"
+        },
+        "recentLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 3,
+          "description": "最新內容一頁顯示幾筆。"
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "root": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^\\/[^\\s]*$)",
+          "description": "作品導覽從哪一個資料夾開始（/content 這種路徑）；空的是全部。"
+        },
+        "title": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 40,
+          "description": "作品導覽的標題；空的用語系檔的預設字。（可分語系）"
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "home": {
+          "type": "array",
+          "description": "首頁的區塊。陣列順序就是顯示順序（同一個位置裡排前面的先顯示）；同一種區塊最多一次；visible: false 是先收著。",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "area"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "hero",
+                  "recent",
+                  "featured",
+                  "author",
+                  "navigation",
+                  "history"
+                ]
+              },
+              "area": {
+                "type": "string",
+                "enum": [
+                  "top",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom"
+                ]
+              },
+              "visible": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "default": [
+            {
+              "kind": "navigation",
+              "area": "left",
+              "visible": true
+            },
+            {
+              "kind": "hero",
+              "area": "center",
+              "visible": true
+            },
+            {
+              "kind": "recent",
+              "area": "center",
+              "visible": true
+            },
+            {
+              "kind": "author",
+              "area": "right",
+              "visible": true
+            },
+            {
+              "kind": "featured",
+              "area": "right",
+              "visible": true
+            },
+            {
+              "kind": "history",
+              "area": "right",
+              "visible": false
+            }
+          ]
+        },
+        "read": {
+          "type": "array",
+          "description": "閱讀頁的區塊（中間固定是文章本身，所以沒有 center）。規則同 home。",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "area"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "bookmenu",
+                  "toc",
+                  "history",
+                  "author",
+                  "navigation"
+                ]
+              },
+              "area": {
+                "type": "string",
+                "enum": [
+                  "top",
+                  "left",
+                  "right",
+                  "bottom"
+                ]
+              },
+              "visible": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "default": [
+            {
+              "kind": "bookmenu",
+              "area": "left",
+              "visible": true
+            },
+            {
+              "kind": "toc",
+              "area": "right",
+              "visible": true
+            },
+            {
+              "kind": "history",
+              "area": "right",
+              "visible": true
+            },
+            {
+              "kind": "navigation",
+              "area": "left",
+              "visible": false
+            },
+            {
+              "kind": "author",
+              "area": "right",
+              "visible": false
+            }
+          ]
+        }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/localized",
+          "type": [
+            "string",
+            "object"
+          ],
+          "default": "",
+          "maxLength": 70,
+          "description": "分享卡片的標題（og:title、twitter:title）；空的用站名。（可分語系）"
+        },
+        "ogImage": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^(https?:\\/\\/[^\\s/$.?#][^\\s]*|\\/[^\\s]*)$)",
+          "description": "分享卡片的圖（og:image、twitter:image）：完整網址或站內路徑。空的就不輸出。"
+        },
+        "twitterCard": {
+          "type": "string",
+          "enum": [
+            "summary_large_image",
+            "summary",
+            "app",
+            "player"
+          ],
+          "default": "summary_large_image",
+          "description": "twitter:card 的種類。"
+        }
+      }
+    },
+    "analytics": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "ga4Id": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^G-[A-Z0-9]{4,}$)",
+          "description": "Google Analytics 4 評估 ID（G-XXXX）；空的就不載入。"
+        },
+        "gtmId": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^GTM-[A-Z0-9]{4,}$)",
+          "description": "Google Tag Manager 容器 ID（GTM-XXXX）；空的就不載入。"
+        },
+        "searchConsoleVerification": {
+          "type": "string",
+          "default": "",
+          "maxLength": 100,
+          "pattern": "(?:^$)|(?:^[\\w-]+$)",
+          "description": "Google Search Console 的驗證碼（<meta name=google-site-verification> 的 content）。"
+        },
+        "adsenseClient": {
+          "type": "string",
+          "default": "",
+          "pattern": "(?:^$)|(?:^ca-pub-\\d{10,}$)",
+          "description": "Google AdSense 發布商 ID（ca-pub-…）；空的就不載入。"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "localized": {
+      "description": "可分語系的文字：一個字串（各語系共用），或依語系分開寫的物件；物件裡缺的語系用 site.locale 那一個，再沒有就用任一個有寫的。字數上限只檢查字串寫法。",
+      "type": [
+        "string",
+        "object"
+      ],
+      "properties": {
+        "zh-TW": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "linkTarget": {
+      "description": "連結目標：站內路徑（/contact，會自動加上目前語系的前綴）或完整網址（https://…）。空的就不顯示這個按鈕。",
+      "type": "string",
+      "default": "",
+      "pattern": "(?:^$)|(?:^(https?:\\/\\/[^\\s/$.?#][^\\s]*|\\/[^\\s]*)$)"
+    }
+  }
+}

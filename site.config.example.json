@@ -1,0 +1,90 @@
+{
+  "$schema": "./site.config.schema.json",
+  "version": 1,
+  "site": {
+    "name": "小島書房",
+    "slogan": "寫故事的地方。",
+    "description": {
+      "zh-TW": "奇幻、都市傳說與每日隨筆。",
+      "en": "Fantasy, urban legends and daily notes."
+    },
+    "url": "https://example.com",
+    "locale": "zh-TW",
+    "copyright": "© 2026 小島書房"
+  },
+  "theme": {
+    "name": "dark"
+  },
+  "author": {
+    "name": "米菈",
+    "bio": {
+      "zh-TW": "白天寫程式，晚上寫故事。",
+      "en": "Code by day, stories by night."
+    },
+    "avatar": "/avatar.png"
+  },
+  "contact": {
+    "enabled": true,
+    "fromName": "小島書房聯絡表單",
+    "subjectPrefix": "[小島書房]"
+  },
+  "hero": {
+    "title": {
+      "zh-TW": "歡迎來到小島書房",
+      "en": "Welcome to Islet Books"
+    },
+    "description": "每一個故事都值得被閱讀。",
+    "primary": {
+      "label": {
+        "zh-TW": "開始閱讀",
+        "en": "Start reading"
+      },
+      "to": "/content"
+    },
+    "secondary": {
+      "label": "GitHub",
+      "to": "https://github.com/coreator-net/artia"
+    }
+  },
+  "home": {
+    "featuredTitle": "精選作品",
+    "featuredBookCodes": [
+      "olympus",
+      "urban-legends"
+    ],
+    "recentLimit": 6
+  },
+  "navigation": {
+    "root": "/content",
+    "title": {
+      "zh-TW": "所有作品",
+      "en": "All works"
+    }
+  },
+  "layout": {
+    "home": [
+      { "kind": "navigation", "area": "left" },
+      { "kind": "hero", "area": "center" },
+      { "kind": "recent", "area": "center" },
+      { "kind": "author", "area": "right" },
+      { "kind": "featured", "area": "right" },
+      { "kind": "history", "area": "right", "visible": false }
+    ],
+    "read": [
+      { "kind": "bookmenu", "area": "left" },
+      { "kind": "toc", "area": "right" },
+      { "kind": "history", "area": "right" }
+    ]
+  },
+  "seo": {
+    "title": "小島書房：奇幻與都市傳說",
+    "ogImage": "https://example.com/og-image.jpg",
+    "twitterCard": "summary_large_image"
+  },
+  "analytics": {
+    "ga4Id": "G-ABCDE12345",
+    "gtmId": "GTM-ABC1234",
+    "searchConsoleVerification": "abcdefghijklmnop-1234567890",
+    "adsenseClient": "ca-pub-1234567890123456"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "./site.config.schema.json",
+  "version": 1,
+  "site": {
+    "name": "Artia",
+    "slogan": {
+      "zh-TW": "一個為創作者打造的平台。",
+      "en": "A platform built for creators."
+    },
+    "description": "",
+    "url": "",
+    "locale": "zh-TW",
+    "copyright": "© 2026 Artia. All rights reserved."
+  },
+  "theme": {
+    "name": "classic"
+  },
+  "author": {
+    "name": "",
+    "bio": "",
+    "avatar": ""
+  },
+  "contact": {
+    "enabled": false,
+    "fromName": "Artia Contact Form",
+    "subjectPrefix": "[Artia Contact]"
+  },
+  "hero": {
+    "title": {
+      "zh-TW": "歡迎來到 Artia",
+      "en": "Welcome to Artia"
+    },
+    "description": {
+      "zh-TW": "這裡是創作者的天地，每一個故事都值得被閱讀，每一個創意都值得被發現。",
+      "en": "A home for creators: every story deserves to be read, every idea deserves to be found."
+    },
+    "primary": {
+      "label": {
+        "zh-TW": "探索作品",
+        "en": "Explore"
+      },
+      "to": "/content"
+    },
+    "secondary": {
+      "label": {
+        "zh-TW": "聯絡我們",
+        "en": "Contact"
+      },
+      "to": "/contact"
+    }
+  },
+  "home": {
+    "featuredTitle": {
+      "zh-TW": "精選作品",
+      "en": "Featured"
+    },
+    "featuredBookCodes": [],
+    "recentLimit": 3
+  },
+  "navigation": {
+    "root": "/content",
+    "title": ""
+  },
+  "layout": {
+    "home": [
+      { "kind": "navigation", "area": "left", "visible": true },
+      { "kind": "hero", "area": "center", "visible": true },
+      { "kind": "recent", "area": "center", "visible": true },
+      { "kind": "author", "area": "right", "visible": true },
+      { "kind": "featured", "area": "right", "visible": true },
+      { "kind": "history", "area": "right", "visible": false }
+    ],
+    "read": [
+      { "kind": "bookmenu", "area": "left", "visible": true },
+      { "kind": "toc", "area": "right", "visible": true },
+      { "kind": "history", "area": "right", "visible": true },
+      { "kind": "navigation", "area": "left", "visible": false },
+      { "kind": "author", "area": "right", "visible": false }
+    ]
+  },
+  "seo": {
+    "title": "",
+    "ogImage": "",
+    "twitterCard": "summary_large_image"
+  },
+  "analytics": {
+    "ga4Id": "",
+    "gtmId": "",
+    "searchConsoleVerification": "",
+    "adsenseClient": ""
+  }
+}
