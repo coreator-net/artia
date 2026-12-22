@@ -404,7 +404,7 @@ describe('聯絡表單：郵件設定好', () => {
     clearServerLogs()
     const response = await postContact(validForm)
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ sent: true })
+    expect(await response.json()).toEqual({ success: true })
 
     expect(smtp.received).toHaveLength(1)
     const [mail] = smtp.received
@@ -426,7 +426,7 @@ describe('聯絡表單：郵件設定好', () => {
     smtp.received.length = 0
     const response = await postContact({ ...validForm, website: 'http://spam.invalid' })
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ sent: true })
+    expect(await response.json()).toEqual({ success: true })
     expect(smtp.received).toHaveLength(0)
   })
 

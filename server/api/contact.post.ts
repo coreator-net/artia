@@ -1,38 +1,48 @@
 /**
- * 聯絡表單 API 端點
- * 驗證後交給 nuxt-mail 提供的 /mail/send 寄出（收件者由 nuxt-mail 設定固定）
+ * 聯絡表單送出：頻率限制 → 能不能寄 → 誘捕欄位 → 欄位驗證 → 寄信
+ * 回應契約見 shared/types/contact.ts（錯誤碼放在錯誤回應的 data.code）。
  */
-import { defineHandler, readBody, useAppConfig, useRuntimeConfig } from 'nuxt/server'
-import type { SiteConfig } from '#shared/types/siteConfig'
+import { createError, defineHandler, getRequestIP, readBody } from 'nuxt/server'
+import type { ContactErrorData, ContactSentResponse } from '#shared/types/contact'
 
-export default defineHandler(async (event) => {
-  // 開關、寄件者名稱、主旨前綴是公開設定（site.config.json）；寄件信箱是機密（環境變數）
-  // （明確標型別：contact.vue 的 $fetch 會讓 app 端的 tsconfig 也檢查這支，而 app 端看不到伺服器端 appConfig 的生成型別）
-  const { contact } = useAppConfig(event).site as SiteConfig
-  const { mailFromEmail } = useRuntimeConfig()
+/** 同一個來源 IP 每 10 分鐘最多送 5 次 */
+const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 })
 
-  if (!contact.enabled) {
-    return { success: false, error: 'Contact form is not enabled' }
+const STATUS: Record<ContactErrorData['code'], number> = {
+  'invalid-form': 400,
+  'rate-limited': 429,
+  'contact-unavailable': 503,
+  'send-failed': 502,
+}
+
+const fail = (data: ContactErrorData) => createError({ statusCode: STATUS[data.code], data })
+
+export default defineHandler(async (event): Promise<ContactSentResponse> => {
+  const limit = limiter.hit(getRequestIP(event) ?? 'unknown')
+  if (!limit.allowed) {
+    event.res.headers.set('retry-after', String(limit.retryAfterSeconds))
+    throw fail({ code: 'rate-limited' })
   }
 
-  const body = await readBody<ContactFormData>(event)
-  const validationError = validateContactForm(body)
-  if (validationError) {
-    return { success: false, error: validationError }
+  const mail = currentContactMail()
+  if (!mail.available) {
+    throw fail({ code: 'contact-unavailable' })
   }
 
-  try {
-    await $fetch('/mail/send', {
-      method: 'POST',
-      body: buildContactMail(body, {
-        subjectPrefix: contact.subjectPrefix,
-        fromName: contact.fromName,
-        fromEmail: mailFromEmail,
-      }),
-    })
-    return { success: true, message: 'Message sent successfully' }
-  } catch (error) {
-    console.error('Failed to send email:', error)
-    return { success: false, error: 'Failed to send message' }
+  const body = await readBody(event)
+  if (isContactHoneypotFilled(body)) {
+    return { success: true }
   }
+
+  const parsed = parseContactForm(body)
+  if (!parsed.ok) {
+    throw fail({ code: 'invalid-form', fields: parsed.issues })
+  }
+
+  const result = await sendContactMail(parsed.form, mail.settings)
+  if (!result.sent) {
+    console.error('[contact] 寄信失敗：', result.error instanceof Error ? result.error.message : result.error)
+    throw fail({ code: 'send-failed' })
+  }
+  return { success: true }
 })

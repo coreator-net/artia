@@ -1,52 +1,68 @@
 /**
- * 聯絡表單：驗證規則與交給 nuxt-mail 的郵件內容
+ * 聯絡表單的欄位規則（前端與伺服器共用 shared/utils/contactForm.ts）
  */
 import { describe, expect, it } from 'vitest'
-import { buildContactMail, validateContactForm } from '../../server/utils/contactForm'
+import {
+  CONTACT_FIELD_MAX_LENGTH,
+  CONTACT_HONEYPOT_FIELD,
+  isContactHoneypotFilled,
+  parseContactForm,
+} from '../../shared/utils/contactForm'
 
-const valid = { name: '王小明', email: 'ming@example.com', subject: '合作', message: '你好' }
+const valid = { name: '王小明', email: 'ming@example.invalid', subject: '合作', message: '你好' }
 
-describe('validateContactForm', () => {
-  it('四個欄位都填好時通過', () => {
-    expect(validateContactForm(valid)).toBeNull()
+describe('parseContactForm', () => {
+  it('四個欄位都合法時回傳整理好的表單（去掉頭尾空白）', () => {
+    expect(parseContactForm({ ...valid, name: '  王小明 ' })).toEqual({ ok: true, form: valid })
   })
 
-  it('依序檢查：姓名、Email、Email 格式、主旨、內容，回報第一個錯誤', () => {
-    expect(validateContactForm({})).toBe('Name is required')
-    expect(validateContactForm({ ...valid, email: '' })).toBe('Email is required')
-    expect(validateContactForm({ ...valid, email: 'not-an-email' })).toBe('Invalid email format')
-    expect(validateContactForm({ ...valid, subject: '' })).toBe('Subject is required')
-    expect(validateContactForm({ ...valid, message: '' })).toBe('Message is required')
+  it('其他欄位（to、cc、bcc、attachments、envelope）一律丟掉，不會流到寄信', () => {
+    const parsed = parseContactForm({
+      ...valid,
+      to: 'attacker@example.invalid',
+      cc: 'x@example.invalid',
+      attachments: [{ path: '/etc/passwd' }],
+      envelope: { to: 'attacker@example.invalid' },
+    })
+    expect(parsed).toEqual({ ok: true, form: valid })
+  })
+
+  it('逐欄列出原因，不只第一個', () => {
+    expect(parseContactForm({})).toEqual({
+      ok: false,
+      issues: { name: 'required', email: 'required', subject: 'required', message: 'required' },
+    })
+    expect(parseContactForm({ ...valid, email: 'not-an-email', message: ' ' })).toEqual({
+      ok: false,
+      issues: { email: 'invalid', message: 'required' },
+    })
   })
 
   it('只有空白視為沒填', () => {
-    expect(validateContactForm({ ...valid, name: '   ' })).toBe('Name is required')
+    expect(parseContactForm({ ...valid, name: '   ' })).toEqual({ ok: false, issues: { name: 'required' } })
+  })
+
+  it('超過長度上限是 too-long；剛好上限可以', () => {
+    for (const [field, max] of Object.entries(CONTACT_FIELD_MAX_LENGTH)) {
+      const atLimit = field === 'email' ? `${'a'.repeat(max - 12)}@example.com` : 'a'.repeat(max)
+      const over = field === 'email' ? `${'a'.repeat(max - 11)}@example.com` : 'a'.repeat(max + 1)
+      expect(parseContactForm({ ...valid, [field]: atLimit }).ok, field).toBe(true)
+      expect(parseContactForm({ ...valid, [field]: over }), field).toEqual({ ok: false, issues: { [field]: 'too-long' } })
+    }
   })
 
   it('body 不是物件、或欄位不是字串時不丟例外，當成沒填', () => {
-    expect(validateContactForm(null)).toBe('Name is required')
-    expect(validateContactForm({ ...valid, name: 123 as unknown as string })).toBe('Name is required')
+    expect(parseContactForm(null)).toMatchObject({ ok: false, issues: { name: 'required' } })
+    expect(parseContactForm('x')).toMatchObject({ ok: false })
+    expect(parseContactForm({ ...valid, name: 123 })).toEqual({ ok: false, issues: { name: 'required' } })
   })
 })
 
-describe('buildContactMail', () => {
-  it('主旨加前綴、回覆地址是訪客、內文帶入訪客資料', () => {
-    const mail = buildContactMail(valid, { subjectPrefix: '[Artia]', fromName: '網站', fromEmail: 'noreply@example.com' })
-    expect(mail.subject).toBe('[Artia] 合作')
-    expect(mail.replyTo).toBe('ming@example.com')
-    expect(mail.from).toBe('"網站" <noreply@example.com>')
-    expect(mail.text).toContain('姓名：王小明')
-    expect(mail.text).toContain('電子郵件：ming@example.com')
-    expect(mail.text).toContain('你好')
-  })
-
-  it('沒設定時用預設前綴；沒有寄件地址就不帶 from（交給 nuxt-mail 預設）', () => {
-    const mail = buildContactMail(valid)
-    expect(mail.subject).toBe('[Contact] 合作')
-    expect(mail.from).toBeUndefined()
-  })
-
-  it('不能指定收件者：收件者由 nuxt-mail 設定固定，避免被當成垃圾信跳板', () => {
-    expect(buildContactMail(valid)).not.toHaveProperty('to')
+describe('isContactHoneypotFilled', () => {
+  it('誘捕欄位有值才算機器人；空白、沒有這個欄位、body 不是物件都不算', () => {
+    expect(isContactHoneypotFilled({ ...valid, [CONTACT_HONEYPOT_FIELD]: 'http://spam.invalid' })).toBe(true)
+    expect(isContactHoneypotFilled({ ...valid, [CONTACT_HONEYPOT_FIELD]: '  ' })).toBe(false)
+    expect(isContactHoneypotFilled(valid)).toBe(false)
+    expect(isContactHoneypotFilled(null)).toBe(false)
   })
 })

@@ -103,7 +103,8 @@
       "emailRequired": "Please enter your email",
       "emailInvalid": "Please enter a valid email",
       "subjectRequired": "Please enter a subject",
-      "messageRequired": "Please enter your message"
+      "messageRequired": "Please enter your message",
+      "tooLong": "Must be at most {max} characters"
     },
     "errors": {
       "unavailable": "The contact form is currently unavailable. Please try again later.",
@@ -111,7 +112,8 @@
       "rateLimited": "Too many messages. Please try again later.",
       "sendFailed": "Failed to send the email. Please try again later."
     },
-    "unavailable": "The contact form is not open at the moment."
+    "unavailable": "The contact form is not open at the moment.",
+    "mailUnavailable": "Messages cannot be sent right now. Please try again later or use another way to reach us."
   },
   "toc": {
     "title": "Contents",

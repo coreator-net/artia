@@ -21,19 +21,6 @@ export default defineNuxtConfig({
     'nuxt-content-assets',
     '@nuxt/content',
     '@nuxtjs/i18n',
-    ['nuxt-mail', {
-      message: {
-        to: process.env.NUXT_MAIL_TO || '',
-      },
-      smtp: {
-        host: process.env.NUXT_MAIL_SMTP_HOST || 'smtp.gmail.com',
-        port: parseInt(process.env.NUXT_MAIL_SMTP_PORT || '587', 10),
-        auth: {
-          user: process.env.NUXT_MAIL_SMTP_USER || '',
-          pass: process.env.NUXT_MAIL_SMTP_PASS || '',
-        },
-      },
-    }],
   ],
 
   // 主題系統：main.css 匯入 Tailwind 與各主題檔
@@ -102,8 +89,16 @@ export default defineNuxtConfig({
     site: siteConfig,
   },
 
-  // 只放機密：伺服器端才讀得到，執行時由同名環境變數 NUXT_MAIL_FROM_EMAIL 帶入（不在建置時寫死）
+  // 只放聯絡表單寄信的機密與執行環境設定：伺服器端才讀得到，執行期由同名環境變數帶入（NUXT_MAIL_*），
+  // 預設值一律留空，不在建置時從 process.env 讀（否則帳密會寫進建置產物）。
+  // 沒設好時站照常運作，只有聯絡表單不能用（判斷見 server/utils/contactMail.ts）。
+  // Nuxt 會把環境變數的 "587" 轉成數字，所以埠宣告成數字。
   runtimeConfig: {
+    mailTo: '',
     mailFromEmail: '',
+    mailSmtpHost: '',
+    mailSmtpPort: 587,
+    mailSmtpUser: '',
+    mailSmtpPass: '',
   },
 })

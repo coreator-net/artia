@@ -103,7 +103,8 @@
       "emailRequired": "請輸入電子郵件",
       "emailInvalid": "請輸入有效的電子郵件",
       "subjectRequired": "請輸入主旨",
-      "messageRequired": "請輸入訊息內容"
+      "messageRequired": "請輸入訊息內容",
+      "tooLong": "不能超過 {max} 個字"
     },
     "errors": {
       "unavailable": "聯絡表單目前沒有開放，請稍後再試。",
@@ -111,7 +112,8 @@
       "rateLimited": "送出太頻繁了，請稍後再試。",
       "sendFailed": "郵件寄送失敗，請稍後再試。"
     },
-    "unavailable": "目前未開放聯絡。"
+    "unavailable": "目前未開放聯絡。",
+    "mailUnavailable": "目前無法寄信，請改用其他方式聯絡，或稍後再試。"
   },
   "toc": {
     "title": "目錄",

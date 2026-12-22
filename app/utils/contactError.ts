@@ -8,8 +8,9 @@
  * contact-unavailable、invalid-form、rate-limited、send-failed。
  * 錯誤碼缺少時再看 HTTP 狀態碼（503、400、429、502）。
  */
+import type { ContactErrorCode } from '#shared/types/contact'
 
-const KEY_BY_CODE: Record<string, string> = {
+const KEY_BY_CODE: Record<ContactErrorCode, string> = {
   'contact-unavailable': 'contact.errors.unavailable',
   'invalid-form': 'contact.errors.invalidForm',
   'rate-limited': 'contact.errors.rateLimited',
@@ -42,6 +43,16 @@ function errorCodeOf(error: ErrorLike): string | undefined {
   return candidates.find((c): c is string => typeof c === 'string')
 }
 
+function isContactErrorCode(code: string | undefined): code is ContactErrorCode {
+  return code !== undefined && Object.hasOwn(KEY_BY_CODE, code)
+}
+
+/** 錯誤裡認得的錯誤碼（認不得或沒有就是 undefined） */
+export function contactErrorCodeOf(error: unknown): ContactErrorCode | undefined {
+  const code = errorCodeOf(error as ErrorLike)
+  return isContactErrorCode(code) ? code : undefined
+}
+
 function httpStatusOf(error: ErrorLike): number | undefined {
   const status = error?.statusCode ?? error?.status
   return typeof status === 'number' ? status : undefined
@@ -50,8 +61,8 @@ function httpStatusOf(error: ErrorLike): number | undefined {
 /** 錯誤 → i18n key；永遠回傳一個存在的 key */
 export function contactErrorMessageKey(error: unknown): string {
   const e = error as ErrorLike
-  const code = errorCodeOf(e)
-  if (code && KEY_BY_CODE[code]) return KEY_BY_CODE[code]
+  const code = contactErrorCodeOf(e)
+  if (code) return KEY_BY_CODE[code]
   const status = httpStatusOf(e)
   if (status !== undefined && KEY_BY_STATUS[status]) return KEY_BY_STATUS[status]
   return CONTACT_GENERIC_ERROR_KEY
