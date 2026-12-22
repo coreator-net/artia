@@ -1,6 +1,6 @@
 /**
- * LocalTime：SSR 與 hydration 輸出 UTC，掛載後換成訪客的時區；datetime 屬性保留原始 ISO 字串
- * （SSR 那一半由 dateTime.spec 的 formatDateTime 釘住：指定 UTC 時與執行環境的時區無關）
+ * LocalTime：SSR 與 hydration 輸出 UTC（不經過 Intl），掛載後換成訪客的時區與語系格式；datetime 屬性保留原始 ISO 字串
+ * （SSR 那一半由 dateTime.spec 的 formatUtcStable 釘住：與時區、ICU 版本無關；瀏覽器端的 hydration 由 test/browser/console.spec 守住）
  */
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'

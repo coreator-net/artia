@@ -30,6 +30,22 @@ export function formatDateTime(iso: string, { locale, timeZone, withTime }: Date
   })
 }
 
+/**
+ * SSR 與 hydration 用的時間文字：UTC，寫成 `2026-01-02` 或 `2026-01-02 08:00 UTC`。
+ *
+ * 不經過 Intl：伺服器（Node）與瀏覽器各帶自己的 ICU，同一個 locale、同一組選項排出來的字可能不同
+ * （例如 Node 24 的 ICU 78 在 zh-TW 的日期與「上午」之間放 U+2009 細空格，Chromium 放一般空格），
+ * SSR 跟 hydration 的字就對不上。這裡只用數字與 ASCII，兩邊一定一樣；依語系的格式掛載後才換上（見 LocalTime）。
+ * 不合法的時間回傳 null。
+ */
+export function formatUtcStable(iso: string, withTime: boolean): string | null {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const day = `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`
+  return withTime ? `${day} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC` : day
+}
+
 /** 相對時間的單位與數量（今天、昨天、n 天前…）；依賴「現在」，只能在掛載後計算 */
 export type RelativeTime =
   | { unit: 'today' | 'yesterday' }
