@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ArtiaNavItem } from '~/utils/contentTree'
+import { folderTitle, listedChildren, type ArtiaNavItem } from '~/utils/contentTree'
 
 const props = defineProps<{
   item: ArtiaNavItem
@@ -66,8 +66,8 @@ const expanded = computed(() => props.expandedFolders.has(props.item.path))
 
 const isCurrent = computed(() => props.currentPath === props.item.path)
 
-// 顯示標題：優先使用傳入的 displayTitle，否則使用 item.title
-const displayTitle = computed(() => props.displayTitle ?? props.item.title ?? '')
+// 顯示標題：優先使用傳入的 displayTitle，否則使用 item.title（資料夾用介紹檔的標題）
+const displayTitle = computed(() => props.displayTitle ?? folderTitle(props.item) ?? '')
 
 // 是否為子頁面
 const isSubPage = computed(() => props.isSubPage ?? !props.item.title)
@@ -82,14 +82,8 @@ const toggle = () => {
   emit('toggle', props.item.path)
 }
 
-// 過濾子項目：過濾掉 type:book 和 type:folder 的項目
-const filteredChildren = computed(() => {
-  if (!props.item.children) return []
-  return props.item.children.filter(child => {
-    const childType = child.type
-    return childType !== 'book' && childType !== 'folder'
-  })
-})
+// 列出的子項目（介紹檔描述的是資料夾本身，不列出）
+const filteredChildren = computed(() => listedChildren(props.item))
 
 const hasChildren = computed(() => filteredChildren.value.length > 0)
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <li v-if="item.title">
+  <li v-if="title">
     <!-- 有子項目的資料夾 -->
     <template v-if="hasChildren || introPath">
       <div :class="themeT('sidebar-content-folder-row')">
@@ -8,10 +8,10 @@
           @click="toggle"
           :class="themeT('sidebar-content-folder-btn')"
           :style="{ paddingLeft: `${depth * 0.75}rem` }"
-          :title="item.title"
+          :title="title"
           :aria-expanded="hasChildren ? (expanded ? 'true' : 'false') : undefined"
         >
-          <span><span aria-hidden="true">{{ typeIcon }}</span> {{ item.title }}</span>
+          <span><span aria-hidden="true">{{ typeIcon }}</span> {{ title }}</span>
           <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
         </button>
         <button
@@ -20,7 +20,7 @@
           @click="navigateToIntro"
           :class="themeT('sidebar-content-intro-btn')"
           :title="t('sidebar.viewIntro')"
-          :aria-label="t('sidebar.viewIntroOf', { title: item.title })"
+          :aria-label="t('sidebar.viewIntroOf', { title })"
         >
           <span aria-hidden="true">ℹ️</span>
         </button>
@@ -43,16 +43,16 @@
         :to="item.path"
         :class="themeT('sidebar-content-link')"
         :style="{ paddingLeft: `${depth * 0.75}rem` }"
-        :title="item.title"
+        :title="title"
       >
-        <span aria-hidden="true">{{ typeIcon }}</span> {{ item.title }}
+        <span aria-hidden="true">{{ typeIcon }}</span> {{ title }}
       </NuxtLinkLocale>
     </template>
   </li>
 </template>
 
 <script setup lang="ts">
-import type { ArtiaNavItem } from '~/utils/contentTree'
+import { folderTitle, introOf, listedChildren, type ArtiaNavItem } from '~/utils/contentTree'
 
 const props = defineProps<{
   item: ArtiaNavItem
@@ -75,29 +75,17 @@ const toggle = () => {
   emit('toggle', props.item.path)
 }
 
-// 過濾子項目：過濾掉 type:book 和 type:folder 的項目
-const filteredChildren = computed(() => {
-  if (!props.item.children) return []
-  return props.item.children.filter(child => {
-    const childType = child.type
-    // 只保留非 book 和非 folder 的項目（主要是 page）
-    return childType !== 'book' && childType !== 'folder'
-  })
-})
+// 顯示名稱：資料夾用介紹檔的標題（資料夾節點的標題是由資料夾名推出來的）
+const title = computed(() => folderTitle(props.item))
+
+// 列出的子項目（介紹檔描述的是資料夾本身，不列出）
+const filteredChildren = computed(() => listedChildren(props.item))
 
 // 判斷是否有可顯示的子項目
 const hasChildren = computed(() => filteredChildren.value.length > 0)
 
-// 查找資料夾下的 book 或 folder 類型的介紹檔案
-const introItem = computed(() => {
-  if (!props.item.children?.length) return null
-  
-  // 尋找 type 為 book 或 folder 的子項目
-  return props.item.children.find(child => {
-    const childType = child.type
-    return childType === 'book' || childType === 'folder'
-  })
-})
+// 資料夾下的 book 或 folder 類型的介紹檔案
+const introItem = computed(() => introOf(props.item))
 
 const introPath = computed(() => introItem.value?.path || null)
 

@@ -64,7 +64,7 @@ describe('側邊導覽的資料夾（SidebarNavItem）', () => {
     title: '我的書',
     path: '/content/我的書',
     children: [
-      { title: '介紹', path: '/content/我的書/介紹', type: 'book' },
+      { title: '我的書', path: '/content/我的書/介紹', type: 'book' },
       { title: '第一章', path: '/content/我的書/第一章', type: 'page' },
     ],
   }

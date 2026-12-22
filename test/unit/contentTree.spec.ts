@@ -11,7 +11,10 @@ import {
   findBookNode,
   findFirstPagePath,
   findNavNode,
+  folderTitle,
+  introOf,
   isIntroItem,
+  listedChildren,
 } from '../../app/utils/contentTree'
 
 /**
@@ -213,5 +216,34 @@ describe('chapterDisplayTitles', () => {
     ])
     expect(titles.get('/d/2')).toBe('短文 (2)')
     expect(titles.get('/x')).toBe('孤頁')
+  })
+})
+
+describe('introOf／folderTitle／listedChildren', () => {
+  const book = (): ArtiaNavItem => ({
+    // 導覽樹的資料夾節點：標題是 Content v3 由資料夾名 e2e-book 推出來的
+    title: 'E2e Book',
+    path: '/content/e2e-book',
+    page: false,
+    children: [
+      { title: '第一章', path: '/content/e2e-book/1', type: 'page' },
+      { title: 'E2E 測試書', path: '/content/e2e-book/_intro', type: 'book' },
+    ],
+  })
+
+  it('資料夾的名稱是介紹檔的標題（Arthub 寫的書名），不是由資料夾名推出來的字', () => {
+    expect(introOf(book())?.path).toBe('/content/e2e-book/_intro')
+    expect(folderTitle(book())).toBe('E2E 測試書')
+  })
+
+  it('沒有介紹檔（或介紹檔沒有標題）時才用資料夾節點的標題', () => {
+    expect(folderTitle({ title: '散篇', children: [{ title: 'a', path: '/a', type: 'page' }] })).toBe('散篇')
+    expect(folderTitle({ title: '散篇', children: [{ title: '', path: '/i', type: 'folder' }] })).toBe('散篇')
+    expect(introOf({})).toBeNull()
+  })
+
+  it('列出的子節點不含介紹檔', () => {
+    expect(listedChildren(book()).map(i => i.path)).toEqual(['/content/e2e-book/1'])
+    expect(listedChildren({})).toEqual([])
   })
 })

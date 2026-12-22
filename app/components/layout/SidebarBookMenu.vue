@@ -10,7 +10,7 @@
             :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrentPath(bookIntroPath) }]"
             :aria-current="isCurrentPath(bookIntroPath) ? 'page' : undefined"
           >
-            <span aria-hidden="true">📖</span> {{ bookNode.title }}
+            <span aria-hidden="true">📖</span> {{ bookTitle }}
           </NuxtLinkLocale>
         </li>
         <!-- 章節列表 -->
@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { sortContentItems } from '~/utils/contentSort'
-import { buildChapterDisplayList, findBookNode, isIntroItem } from '~/utils/contentTree'
+import { buildChapterDisplayList, findBookNode, folderTitle, introOf, listedChildren } from '~/utils/contentTree'
 
 interface Props {
   title?: string
@@ -58,13 +58,14 @@ const { data: navigation } = await useContentNavigation()
 const bookNode = computed(() => findBookNode(navigation.value, currentPath.value))
 
 // book 的介紹頁面路徑
-const bookIntroPath = computed(() =>
-  bookNode.value?.children?.find(child => child.type === 'book')?.path ?? null
-)
+const bookIntroPath = computed(() => (bookNode.value ? introOf(bookNode.value)?.path : null) ?? null)
+
+// 書名：介紹檔的標題（資料夾節點的標題是由資料夾名推出來的）
+const bookTitle = computed(() => (bookNode.value ? folderTitle(bookNode.value) : ''))
 
 // 過濾並排序章節（排除 book/folder 類型的介紹檔案）
 const sortedChapters = computed(() => {
-  const chapters = (bookNode.value?.children ?? []).filter(child => !isIntroItem(child))
+  const chapters = bookNode.value ? listedChildren(bookNode.value) : []
   return sortContentItems(chapters, {
     prioritizeFolders: true,
     recursive: true

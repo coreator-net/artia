@@ -18,6 +18,22 @@ export interface ArtiaNavItem extends ContentNavigationItem {
 export const isIntroItem = (item: Pick<ArtiaNavItem, 'type'>): boolean =>
   item.type === 'book' || item.type === 'folder'
 
+/** 資料夾的介紹檔（type 為 book 或 folder 的子節點） */
+export const introOf = (node: Pick<ArtiaNavItem, 'children'>): ArtiaNavItem | null =>
+  node.children?.find(isIntroItem) ?? null
+
+/**
+ * 資料夾的顯示名稱：介紹檔的標題（Arthub 寫的書名／資料夾名）。
+ * 導覽樹的資料夾節點是虛擬節點，標題是 Content v3 由資料夾名推出來的（e2e-book → 「E2e Book」），
+ * 只有沒有介紹檔時才用它。
+ */
+export const folderTitle = (node: Pick<ArtiaNavItem, 'title' | 'children'>): string =>
+  introOf(node)?.title || node.title
+
+/** 列在清單裡的子節點：介紹檔描述的是資料夾本身，不列成資料夾裡的一項 */
+export const listedChildren = (node: Pick<ArtiaNavItem, 'children'>): ArtiaNavItem[] =>
+  (node.children ?? []).filter(child => !isIntroItem(child))
+
 /** 標準化路徑：確保以 / 開頭 */
 const withLeadingSlash = (path: string): string => (path.startsWith('/') ? path : `/${path}`)
 
@@ -74,7 +90,7 @@ export function findFirstPagePath(navigation: ArtiaNavItem[], bookPath: string):
   const parentNode = findNavNode(navigation, parentPath)
   if (!parentNode?.children) return bookPath
 
-  const pages = parentNode.children.filter(child => !isIntroItem(child))
+  const pages = listedChildren(parentNode)
   const [first] = sortContentItems(pages)
   return first?.path || bookPath
 }
