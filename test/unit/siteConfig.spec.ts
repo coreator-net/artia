@@ -1,7 +1,7 @@
 /**
  * site.config.json：schema 驗證、錯誤訊息（哪個欄位、哪裡錯）、預設值，以及 repo 裡那幾份檔案本身
  */
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -40,6 +40,17 @@ describe('repo 裡的設定檔', () => {
     }
     walk(siteConfigSchema, example, '')
     expect(missing).toEqual([])
+  })
+
+  it('首頁主視覺的站內連結都指向 app/pages 裡真的有的頁面（內容頁的路徑不算，那是死連結的來源）', () => {
+    for (const name of ['site.config.json', 'site.config.example.json']) {
+      const { hero } = loadSiteConfig(repoFile(name))
+      for (const { to } of [hero.primary, hero.secondary]) {
+        if (!to.startsWith('/')) continue
+        const page = to === '/' ? 'index' : to.slice(1)
+        expect(existsSync(repoFile(`app/pages/${page}.vue`)), `${name}：${to}`).toBe(true)
+      }
+    }
   })
 
   it('schema 裡沒有任何像機密的欄位（repo 是公開的，機密只能放環境變數）', () => {

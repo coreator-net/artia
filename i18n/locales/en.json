@@ -119,5 +119,9 @@
   },
   "footer": {
     "about": "About"
+  },
+  "works": {
+    "title": "All works",
+    "empty": "No works yet."
   }
 }

@@ -171,14 +171,16 @@ Artia 所有**可公開**的網站設定都寫在 repo 根目錄的 `site.config
 | `hero.secondary.to` | 站內路徑或完整網址 | `""` | 次要按鈕的連結 |
 
 - 按鈕要 `label` 和 `to` **都有**才顯示，任一個空的就不顯示那個按鈕。
-- `to` 寫站內路徑（`/content`、`/contact`）會自動加上目前語系的前綴（英文頁面上變成 `/en/contact`）；寫完整網址（`https://…`）就直接連過去。
+- `to` 寫站內路徑（`/works`、`/contact`）會自動加上目前語系的前綴（英文頁面上變成 `/en/contact`）；寫完整網址（`https://…`）就直接連過去。
+- `/works` 是作品清單頁（所有書，點了到第一頁）。內容路徑 `/content` 本身沒有頁面，不要當成按鈕目的地。
+- 連到 `/about`、`/contact`、`/terms` 而那一頁沒有內容（關於頁沒寫內文、聯絡表單或使用條款沒開）時，按鈕不顯示。
 
 ```json
 {
   "hero": {
     "title": { "zh-TW": "歡迎來到小島書房", "en": "Welcome to Islet Books" },
     "description": "每一個故事都值得被閱讀。",
-    "primary": { "label": { "zh-TW": "開始閱讀", "en": "Start reading" }, "to": "/content" },
+    "primary": { "label": { "zh-TW": "開始閱讀", "en": "Start reading" }, "to": "/works" },
     "secondary": { "label": "GitHub", "to": "https://github.com/coreator-net/artia" }
   }
 }

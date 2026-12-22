@@ -3,72 +3,33 @@
  * LayoutFeaturedBooks - 精選書籍區塊
  * 顯示 type: book 的作品，點擊跳轉到書籍第一頁
  */
-import { findFirstPagePath } from '~/utils/contentTree'
-
 const { home } = useSiteConfig()
 const text = useSiteText()
 const { t: themeT } = useTheme()
 const { t } = useI18n()
 
-// 精選書籍代碼（site.config.json 的 home.featuredBookCodes）
-const featuredBookCodes = computed(() => home.featuredBookCodes)
+// 所有書（最近更新的在前，含第一頁路徑），與作品清單頁共用
+const allBooks = await usePublishedBooks()
 
-// 查詢所有 type: book 的介紹檔（最近更新的在前）
-const { data: allBooks } = await useAsyncData(
-  'featured-books',
-  () => queryPublishedContent()
-    .where('type', '=', 'book')
-    .select('path', 'title', 'description', 'modifyTime', 'bookCode')
-    .order('modifyTime', 'DESC')
-    .order('path', 'ASC') // modifyTime 相同或缺少時依路徑排，結果才固定
-    .all(),
-  { default: () => [] },
-)
-
-// 根據 bookCode 過濾（有設定則按順序顯示，無設定則顯示最近 3 本）
+// 根據 bookCode 過濾（site.config.json 的 home.featuredBookCodes：有設定則按順序顯示，無設定則顯示最近 3 本）
 const featuredBooks = computed(() => {
-  if (featuredBookCodes.value.length > 0) {
-    return featuredBookCodes.value
+  const codes = home.featuredBookCodes
+  if (codes.length > 0) {
+    return codes
       .map(code => allBooks.value.find(book => book.bookCode === code))
       .filter((book): book is NonNullable<typeof book> => book != null)
   }
   return allBooks.value.slice(0, 3)
 })
-
-// 導覽樹用來找出每本書的第一頁，與其他元件共用
-const { data: navigation } = await useContentNavigation()
-
-// 為每本書計算第一頁路徑
-const booksWithFirstPage = computed(() =>
-  featuredBooks.value.map(book => ({
-    ...book,
-    firstPagePath: findFirstPagePath(navigation.value, book.path)
-  }))
-)
-
 </script>
 
 <template>
-  <section v-if="booksWithFirstPage && booksWithFirstPage.length > 0" :class="themeT('featured-section')">
+  <section v-if="featuredBooks.length > 0" :class="themeT('featured-section')">
     <h2 :class="themeT('section-title')">{{ text(home.featuredTitle) || t('section.featured') }}</h2>
 
     <ul :class="themeT('featured-list')">
-      <li v-for="book in booksWithFirstPage" :key="book.path">
-        <NuxtLinkLocale :to="book.firstPagePath" :class="themeT('featured-card')">
-          <figure :class="themeT('card-header')">
-            <figcaption :class="themeT('card-avatar')" aria-hidden="true">
-              {{ book.title?.charAt(0) || '📖' }}
-            </figcaption>
-            <hgroup>
-              <h3 :class="themeT('card-title')">{{ book.title }}</h3>
-              <LocalTime v-if="book.modifyTime" :class="themeT('card-meta')" :datetime="book.modifyTime" />
-            </hgroup>
-          </figure>
-          <p :class="themeT('card-desc')">
-            <SimpleMarkdown v-if="book.description" :text="book.description" />
-            <template v-else>{{ t('content.clickForDetails') }}</template>
-          </p>
-        </NuxtLinkLocale>
+      <li v-for="book in featuredBooks" :key="book.path">
+        <LayoutBookCard :book="book" />
       </li>
     </ul>
   </section>
