@@ -8,8 +8,9 @@
           <NuxtLinkLocale 
             :to="bookIntroPath"
             :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrentPath(bookIntroPath) }]"
+            :aria-current="isCurrentPath(bookIntroPath) ? 'page' : undefined"
           >
-            📖 {{ bookNode.title }}
+            <span aria-hidden="true">📖</span> {{ bookNode.title }}
           </NuxtLinkLocale>
         </li>
         <!-- 章節列表 -->

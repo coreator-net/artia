@@ -3,14 +3,16 @@
     <!-- 有子項目的資料夾（章節群組） -->
     <template v-if="hasChildren">
       <div :class="themeT('sidebar-content-folder-row')">
-        <button 
+        <button
+          type="button"
           @click="toggle"
           :class="themeT('sidebar-content-folder-btn')"
           :style="{ paddingLeft: `${depth * 0.75}rem` }"
           :title="displayTitle"
+          :aria-expanded="expanded ? 'true' : 'false'"
         >
-          <span>📁 {{ displayTitle }}</span>
-          <span>{{ expanded ? '−' : '+' }}</span>
+          <span><span aria-hidden="true">📁</span> {{ displayTitle }}</span>
+          <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
         </button>
       </div>
       <ul v-if="expanded && hasChildren" :class="themeT('sidebar-content-children')">
@@ -30,10 +32,11 @@
       <NuxtLinkLocale 
         :to="item.path"
         :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrent }]"
+        :aria-current="isCurrent ? 'page' : undefined"
         :style="{ paddingLeft: `${effectiveDepth * 0.75}rem` }"
         :title="displayTitle || item.path"
       >
-        {{ icon }} {{ displayTitle }}
+        <span aria-hidden="true">{{ icon }}</span> {{ displayTitle }}
       </NuxtLinkLocale>
     </template>
   </li>

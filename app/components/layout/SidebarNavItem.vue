@@ -3,22 +3,26 @@
     <!-- 有子項目的資料夾 -->
     <template v-if="hasChildren || introPath">
       <div :class="themeT('sidebar-content-folder-row')">
-        <button 
+        <button
+          type="button"
           @click="toggle"
           :class="themeT('sidebar-content-folder-btn')"
           :style="{ paddingLeft: `${depth * 0.75}rem` }"
           :title="item.title"
+          :aria-expanded="hasChildren ? (expanded ? 'true' : 'false') : undefined"
         >
-          <span>{{ typeIcon }} {{ item.title }}</span>
-          <span>{{ expanded ? '−' : '+' }}</span>
+          <span><span aria-hidden="true">{{ typeIcon }}</span> {{ item.title }}</span>
+          <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
         </button>
-        <button 
+        <button
           v-if="introPath"
+          type="button"
           @click="navigateToIntro"
           :class="themeT('sidebar-content-intro-btn')"
           :title="t('sidebar.viewIntro')"
+          :aria-label="t('sidebar.viewIntroOf', { title: item.title })"
         >
-          ℹ️
+          <span aria-hidden="true">ℹ️</span>
         </button>
       </div>
       <ul v-if="expanded && hasChildren" :class="themeT('sidebar-content-children')">
@@ -41,7 +45,7 @@
         :style="{ paddingLeft: `${depth * 0.75}rem` }"
         :title="item.title"
       >
-        {{ typeIcon }} {{ item.title }}
+        <span aria-hidden="true">{{ typeIcon }}</span> {{ item.title }}
       </NuxtLinkLocale>
     </template>
   </li>

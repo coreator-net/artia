@@ -8,6 +8,7 @@ import type { ContentCollectionItem } from '@nuxt/content'
 const { home } = useSiteConfig()
 const { t: themeT } = useTheme()
 const { t, locale } = useI18n()
+const searchInputId = useId()
 
 // ========== 搜尋相關 ==========
 const searchQuery = ref('')
@@ -187,29 +188,38 @@ watch(searchQuery, () => {
             ({{ searchResults.length }})
           </span>
         </h2>
-        <button 
-          @click="toggleSortOrder" 
+        <button
+          type="button"
+          @click="toggleSortOrder"
           :class="themeT('recent-sort-btn')"
           :title="sortOrder === 'desc' ? t('sort.newest') : t('sort.oldest')"
+          :aria-label="t('sort.label', { order: sortOrder === 'desc' ? t('sort.newest') : t('sort.oldest') })"
         >
-          {{ sortOrder === 'desc' ? '↓' : '↑' }}
+          <span aria-hidden="true">{{ sortOrder === 'desc' ? '↓' : '↑' }}</span>
         </button>
       </div>
       <div :class="themeT('recent-search')">
+        <label :for="searchInputId" class="sr-only">{{ t('search.label') }}</label>
         <input
+          :id="searchInputId"
           v-model="searchQuery"
-          type="text"
+          type="search"
           :placeholder="t('search.placeholder')"
           :class="themeT('recent-search-input')"
           @input="debouncedSearch"
         />
-        <button 
-          v-if="searchQuery" 
-          @click="clearSearch" 
+        <button
+          v-if="searchQuery"
+          type="button"
+          @click="clearSearch"
           :class="themeT('recent-search-clear')"
-        >✕</button>
-        <span v-if="isSearching" :class="themeT('recent-search-icon')">⏳</span>
-        <span v-else :class="themeT('recent-search-icon')">🔍</span>
+          :aria-label="t('search.clear')"
+          :title="t('search.clear')"
+        ><span aria-hidden="true">✕</span></button>
+        <span v-if="isSearching" :class="themeT('recent-search-icon')" aria-hidden="true">⏳</span>
+        <span v-else :class="themeT('recent-search-icon')" aria-hidden="true">🔍</span>
+        <!-- 搜尋中的狀態給螢幕閱讀器 -->
+        <span role="status" class="sr-only">{{ isSearching ? t('search.searching') : '' }}</span>
       </div>
     </div>
     

@@ -67,7 +67,7 @@ const parseSimpleMarkdown = (text: string): string => {
       <li v-for="book in booksWithFirstPage" :key="book.path">
         <NuxtLinkLocale :to="book.firstPagePath" :class="themeT('featured-card')">
           <figure :class="themeT('card-header')">
-            <figcaption :class="themeT('card-avatar')">
+            <figcaption :class="themeT('card-avatar')" aria-hidden="true">
               {{ book.title?.charAt(0) || '📖' }}
             </figcaption>
             <hgroup>

@@ -128,20 +128,20 @@ const displayPageNumbers = computed(() => {
 </script>
 
 <template>
-  <nav v-if="siblings.length > 0" :class="themeT('page-pagination')">
+  <nav v-if="siblings.length > 0" :class="themeT('page-pagination')" :aria-label="t('page.pagination')">
     <NuxtLinkLocale
       v-if="prevPage"
       :to="prevPage.path"
       :class="themeT('page-pagination-prev')"
     >
-      ← {{ prevPage.title || t('page.prev') }}
+      <span aria-hidden="true">←</span> {{ prevPage.title || t('page.prev') }}
     </NuxtLinkLocale>
     <span v-else></span>
     
     <!-- 頁碼選擇器 -->
     <div :class="themeT('page-numbers')">
       <template v-for="(pageItem, idx) in displayPageNumbers" :key="idx">
-        <span v-if="pageItem.isEllipsis" :class="themeT('page-ellipsis')">
+        <span v-if="pageItem.isEllipsis" :class="themeT('page-ellipsis')" aria-hidden="true">
           ...
         </span>
         <NuxtLinkLocale
@@ -151,6 +151,8 @@ const displayPageNumbers = computed(() => {
             themeT('page-number'),
             currentIndex === pageItem.index ? themeT('page-number-active') : ''
           ]"
+          :aria-current="currentIndex === pageItem.index ? 'page' : undefined"
+          :aria-label="t('page.goTo', { page: pageItem.index + 1, title: siblings[pageItem.index]?.title || '' })"
         >
           {{ pageItem.index + 1 }}
         </NuxtLinkLocale>
@@ -162,7 +164,7 @@ const displayPageNumbers = computed(() => {
       :to="nextPage.path"
       :class="themeT('page-pagination-next')"
     >
-      {{ nextPage.title || t('page.next') }} →
+      {{ nextPage.title || t('page.next') }} <span aria-hidden="true">→</span>
     </NuxtLinkLocale>
     <span v-else></span>
   </nav>

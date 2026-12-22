@@ -17,7 +17,8 @@
     "loading": "Loading or No Data",
     "viewIntro": "View Introduction",
     "bookMenu": "Chapters",
-    "empty": "No content yet"
+    "empty": "No content yet",
+    "viewIntroOf": "View introduction: {title}"
   },
   "page": {
     "loading": "Loading...",
@@ -27,7 +28,9 @@
     "next": "Next",
     "pageNumber": "Page",
     "of": "of",
-    "empty": "This page has no content"
+    "empty": "This page has no content",
+    "pagination": "Pages",
+    "goTo": "Page {page} {title}"
   },
   "content": {
     "clickForMore": "Click to view more content...",
@@ -42,14 +45,17 @@
   },
   "sort": {
     "newest": "Newest First",
-    "oldest": "Oldest First"
+    "oldest": "Oldest First",
+    "label": "Sort: {order}"
   },
   "search": {
     "placeholder": "Search content...",
     "searching": "Searching...",
     "noResults": "No results found",
     "results": "Search Results",
-    "close": "Close"
+    "close": "Close",
+    "label": "Search content",
+    "clear": "Clear search"
   },
   "password": {
     "prompt": "This content requires a password",
