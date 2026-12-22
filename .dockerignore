@@ -10,6 +10,7 @@ dist
 .vscode
 .idea
 *.log
-# 機密只在執行期由環境變數帶入，不能進建置脈絡（否則建置時可能被寫進產物）
+# 機密只在執行期以環境變數提供，不能進映像（.env.example 是範本，保留）
 .env
 .env.*
+!.env.example
