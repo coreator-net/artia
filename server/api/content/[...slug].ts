@@ -5,6 +5,8 @@
  */
 import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import type { ContentCollectionItem } from '@nuxt/content'
+// Content v3 的伺服器端查詢：自動匯入版本已標為 deprecated，官方改為從 @nuxt/content/server 匯入
+import { queryCollection } from '@nuxt/content/server'
 
 export default defineHandler(async (event) => {
   const path = slugToContentPath(getRouterParam(event, 'slug'))

@@ -23,7 +23,7 @@ const { data: allBooks } = await useAsyncData(
     .where('type', '=', 'book')
     .select('path', 'title', 'description', 'modifyTime', 'bookCode')
     .order('modifyTime', 'DESC')
-    .order('stem', 'ASC') // 沒有 modifyTime 的書依檔案位置排，結果才固定
+    .order('path', 'ASC') // modifyTime 相同或缺少時依路徑排，結果才固定
     .all(),
   { default: () => [] },
 )
@@ -68,7 +68,7 @@ const parseSimpleMarkdown = (text: string): string => {
 
     <ul :class="themeT('featured-list')">
       <li v-for="book in booksWithFirstPage" :key="book.path">
-        <NuxtLink :to="book.firstPagePath" :class="themeT('featured-card')">
+        <NuxtLinkLocale :to="book.firstPagePath" :class="themeT('featured-card')">
           <figure :class="themeT('card-header')">
             <figcaption :class="themeT('card-avatar')">
               {{ book.title?.charAt(0) || '📖' }}
@@ -86,7 +86,7 @@ const parseSimpleMarkdown = (text: string): string => {
             :class="themeT('card-desc')" 
             v-html="parseSimpleMarkdown(book.description) || t('content.clickForDetails')"
           ></p>
-        </NuxtLink>
+        </NuxtLinkLocale>
       </li>
     </ul>
   </section>
