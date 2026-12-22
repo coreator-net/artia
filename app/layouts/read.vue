@@ -37,6 +37,9 @@ const layoutClass = computed(() => {
           position="top" 
         />
 
+        <!-- 窄螢幕（xl 以下）收起來的側欄：用按鈕展開 -->
+        <LayoutSidebarDrawer page="read" />
+
         <!-- 三欄佈局 -->
         <section :class="layoutClass">
           

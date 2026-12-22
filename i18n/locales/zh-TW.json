@@ -20,6 +20,10 @@
     "bookMenu": "章節目錄",
     "empty": "目前沒有內容",
     "viewIntroOf": "查看介紹：{title}",
+    "drawer": {
+      "home": "作品導覽與作者",
+      "read": "章節、目錄與歷史"
+    },
     "author": "作者"
   },
   "page": {

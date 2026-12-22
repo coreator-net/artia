@@ -988,3 +988,49 @@
   @apply text-2xl font-bold mb-4;
   color: var(--artia-color-text);
 }
+
+/* --------------------------------------------------------------------------
+   Sidebar Drawer - 窄螢幕（xl 以下）的側欄開關與面板
+   側欄在 xl 以下收起來（作者區塊在 lg 以下），面板裡把它們展開成全寬
+   -------------------------------------------------------------------------- */
+.artia-sidebar-drawer-theme-classic {
+  @apply xl:hidden mb-4;
+}
+
+.artia-sidebar-drawer-btn-theme-classic {
+  @apply inline-flex items-center gap-2 px-3 py-2 border text-sm;
+  border-color: var(--artia-color-border);
+  color: var(--artia-color-text);
+}
+
+.artia-sidebar-drawer-btn-theme-classic:hover,
+.artia-sidebar-drawer-btn-theme-classic:focus-visible {
+  background-color: var(--artia-color-border-light);
+}
+
+.artia-sidebar-drawer-panel-theme-classic {
+  @apply mt-2 flex flex-col gap-6 border p-4;
+  border-color: var(--artia-color-border);
+}
+
+/* LayoutSlot 的側欄外框有固定寬度；面板裡改成全寬 */
+.artia-sidebar-drawer-panel-theme-classic > div {
+  width: 100%;
+}
+
+.artia-sidebar-drawer-panel-theme-classic .artia-sidebar-content-theme-classic,
+.artia-sidebar-drawer-panel-theme-classic .artia-sidebar-toc-theme-classic,
+.artia-sidebar-drawer-panel-theme-classic .artia-sidebar-history-theme-classic,
+.artia-sidebar-drawer-panel-theme-classic .artia-sidebar-author-theme-classic {
+  display: block;
+  position: static;
+  width: 100%;
+  max-height: none;
+}
+
+/* lg 以上作者區塊本來就在側欄裡，面板不必再放一份 */
+@media (min-width: 64rem) {
+  .artia-sidebar-drawer-panel-theme-classic .artia-sidebar-author-theme-classic {
+    display: none;
+  }
+}

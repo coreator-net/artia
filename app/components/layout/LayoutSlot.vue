@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SectionKind } from '#shared/types/siteConfig'
 /**
  * LayoutSlot - 動態佈局插槽元件
  *
@@ -10,12 +11,15 @@ const props = defineProps<{
   page: 'home' | 'read'
   /** 位置 */
   position: 'top' | 'left' | 'center' | 'right' | 'bottom'
+  /** 只畫這幾種區塊（窄螢幕的側欄面板只放收起來的那幾種）；沒給就全部 */
+  kinds?: readonly SectionKind[]
 }>()
 
 const { getSlotSections } = useArtiaLayout()
 
 // 此位置要顯示的區塊（包含 props）
-const slotConfigs = computed(() => getSlotSections(props.page, props.position))
+const slotConfigs = computed(() => getSlotSections(props.page, props.position)
+  .filter(section => !props.kinds || props.kinds.includes(section.type)))
 
 const wrapperClass = computed(() => {
   const base = 'flex flex-col gap-6'

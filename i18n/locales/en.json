@@ -20,6 +20,10 @@
     "bookMenu": "Chapters",
     "empty": "No content yet",
     "viewIntroOf": "View introduction: {title}",
+    "drawer": {
+      "home": "Works and author",
+      "read": "Chapters, contents and history"
+    },
     "author": "Author"
   },
   "page": {
