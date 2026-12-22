@@ -74,3 +74,60 @@ export function preprocessMarkdownFile(file: { id: string; body: string }): void
   if (!file.id.endsWith('.md')) return
   file.body = preprocessMarkdown(file.body || '', { preserveFrontmatter: true })
 }
+
+/** 會帶資產網址的屬性 */
+const ASSET_PROPS = ['src', 'href', 'poster']
+
+/** 相對網址：沒有 scheme、不以 / 或 # 開頭 */
+const isRelativeUrl = (value: string): boolean => !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(value)
+
+function decodeProps(props: unknown): void {
+  if (!props || typeof props !== 'object') return
+  const record = props as Record<string, unknown>
+  for (const key of ASSET_PROPS) {
+    const value = record[key]
+    if (typeof value !== 'string' || !value.includes('%') || !isRelativeUrl(value)) continue
+    try {
+      record[key] = decodeURI(value)
+    } catch {
+      // 不合法的編碼（例如單獨的 %）維持原樣
+    }
+  }
+}
+
+function walkMinimark(nodes: unknown[]): void {
+  for (const node of nodes) {
+    if (!Array.isArray(node)) continue
+    const [, props, ...children] = node
+    decodeProps(props)
+    walkMinimark(children)
+  }
+}
+
+function walkHast(nodes: unknown[]): void {
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object') continue
+    const element = node as { props?: unknown; children?: unknown[] }
+    decodeProps(element.props)
+    if (Array.isArray(element.children)) walkHast(element.children)
+  }
+}
+
+/**
+ * Markdown 解析時，圖片與連結網址裡的非 ASCII 字元會被百分比編碼
+ * （`![](./符契師.png)` → `src="./%E7%AC%A6…png"`），
+ * 但 nuxt-content-assets 用磁碟上的原始檔名比對，編碼過的網址比對不到，圖片就留在相對路徑：
+ * 預設語系的頁面碰巧載得到，非預設語系（/zh-TW/…、/en/…）會解析到錯的位置。
+ *
+ * 這裡把「相對」網址解碼回原字，讓 nuxt-content-assets 改寫成正確的絕對路徑。
+ * 絕對網址與外部連結不動。就地修改，body 為 minimark 或 hast 皆可。
+ */
+export function decodeRelativeAssetUrls(body: unknown): void {
+  if (!body || typeof body !== 'object') return
+  const root = body as { type?: string; value?: unknown; children?: unknown }
+  if (root.type === 'minimark' && Array.isArray(root.value)) {
+    walkMinimark(root.value)
+  } else if (Array.isArray(root.children)) {
+    walkHast(root.children)
+  }
+}
