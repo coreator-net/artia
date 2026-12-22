@@ -29,14 +29,14 @@ test.describe('首頁', () => {
     await expect(page.getByRole('heading', { level: 1, name: '聯絡我們' })).toBeVisible()
   })
 
-  // 新 bug：site.config.json（預設值與範例）的 hero.primary.to 是 /content，
-  // 但內容路徑 /content 沒有對應的文件（Arthub 根資料夾的介紹是 /content/_folder.content），
-  // 「探索作品」點下去是「Error: Content not found」
-  test.fixme('Hero 的主要按鈕「探索作品」不是死連結', async ({ page, request }) => {
+  // 「探索作品」連到作品清單頁 /works（內容路徑 /content 沒有文件，以前連過去是死連結）
+  test('Hero 的主要按鈕「探索作品」不是死連結', async ({ page }) => {
     const link = page.getByRole('main').getByRole('link', { name: '探索作品' })
-    const href = (await link.getAttribute('href'))!
-    expect((await request.get(`/api/content${href}`)).status()).toBe(200)
+    await expect(link).toHaveAttribute('href', '/works')
     await link.click()
+    await expect(page).toHaveURL('/works')
+    await expect(page.getByRole('heading', { level: 1, name: '所有作品' })).toBeVisible()
+    await expect(page.locator('main').getByRole('link', { name: new RegExp(BOOK.title) })).toHaveAttribute('href', BOOK.page1)
     await expect(page.locator('main')).not.toContainText(/Error|Loading or not found/)
   })
 
@@ -79,15 +79,15 @@ test.describe('首頁', () => {
     const featured = page.locator('section', { has: page.getByRole('heading', { name: 'Featured E2E' }) }).last()
     await expect(featured.getByRole('heading', { name: BOOK.title })).toBeVisible()
     await expect(featured.getByRole('heading', { name: LOCKED.title })).toBeVisible()
-    // 卡片連結的可存取名稱只有頭像字（見 a11y 的 fixme），改點卡片裡的書名
-    await featured.getByRole('heading', { name: BOOK.title }).click()
+    await featured.getByRole('link', { name: new RegExp(BOOK.title) }).click()
     await expect(page).toHaveURL(BOOK.page1)
     await expect(page.getByText('第一章開頭的段落。')).toBeVisible()
   })
 
   test('內容清單展開資料夾後列出章節，點章節到該頁', async ({ page }) => {
     const nav = page.locator('aside', { has: page.getByRole('heading', { name: '內容清單' }) })
-    const folder = nav.getByRole('button', { name: 'E2e Book', exact: true })
+    // 資料夾顯示書名（介紹檔的標題），不是由資料夾名推出來的「E2e Book」
+    const folder = nav.getByRole('button', { name: BOOK.title, exact: true })
     await expect(nav.getByRole('link', { name: /第二章/ })).toHaveCount(0)
     await folder.click()
     await nav.getByRole('link', { name: /第二章/ }).click()
@@ -96,7 +96,7 @@ test.describe('首頁', () => {
 
   test('內容清單的介紹按鈕到書的介紹頁', async ({ page }) => {
     const nav = page.locator('aside', { has: page.getByRole('heading', { name: '內容清單' }) })
-    await nav.getByRole('button', { name: 'E2e Book', exact: true }).locator('xpath=following-sibling::button').click()
+    await nav.getByRole('button', { name: BOOK.title, exact: true }).locator('xpath=following-sibling::button').click()
     await expect(page).toHaveURL(BOOK.intro)
     await expect(page.getByText('這是 E2E 測試書的介紹頁。')).toBeVisible()
   })
@@ -113,9 +113,9 @@ test.describe('首頁', () => {
   })
 })
 
-// 新 bug：精選書卡片的連結內容是 <figure>（figcaption 是頭像字），
-// 可存取名稱只剩頭像字（例如「E」），螢幕閱讀器念不出書名
-test.fixme('精選書卡片連結的可存取名稱包含書名', async ({ page, goto }) => {
+// 精選書卡片的連結以前內容是 <figure>（figcaption 是頭像字），可存取名稱只剩頭像字（例如「E」）
+test('精選書卡片連結的可存取名稱包含書名', async ({ page, goto }) => {
   await goto('/', { waitUntil: 'hydration' })
-  await expect(page.getByRole('link', { name: new RegExp(BOOK.title) })).toHaveCount(1)
+  const featured = page.locator('section', { has: page.getByRole('heading', { name: 'Featured E2E' }) }).last()
+  await expect(featured.getByRole('link', { name: new RegExp(`^${BOOK.title}`) })).toHaveCount(1)
 })

@@ -74,16 +74,35 @@ test.describe('手機閱讀頁', () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 
-  // 新 bug：書籍目錄、TOC、歷史在 xl 以下一律 hidden，手機上沒有任何開關可以看到書籍目錄
-  test.fixme('有按鈕可以打開書籍目錄並跳章，再收起來', async ({ page, goto }) => {
+  // 書籍目錄、TOC、歷史在 xl 以下收起來；內容上方有一顆開關把它們展開
+  test('有按鈕可以打開書籍目錄並跳章，再收起來', async ({ page, goto }) => {
     await goto(BOOK.page1, { waitUntil: 'hydration' })
-    const toggle = page.getByRole('button', { name: /章節目錄/ })
+    const toggle = page.getByRole('button', { name: /章節、目錄與歷史/ })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await toggle.click()
-    const menu = page.locator('aside', { has: page.getByRole('heading', { name: '章節目錄' }) })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const panel = page.locator(`#${await toggle.getAttribute('aria-controls')}`)
+    const menu = panel.getByRole('complementary', { name: '章節目錄' })
     await expect(menu).toBeVisible()
+    await expect(panel.getByRole('complementary', { name: '目錄', exact: true })).toBeVisible()
+    await expect(panel.getByRole('complementary', { name: '歷史記錄' })).toBeVisible()
     await menu.getByRole('link', { name: /第二章/ }).click()
     await expect(page).toHaveURL(BOOK.page3)
-    await expect(menu).toBeHidden()
+    await expect(panel).toBeHidden()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('側欄開關可以用鍵盤操作：Enter 打開、Esc 收起並回到按鈕', async ({ page, goto }) => {
+    await goto(BOOK.page1, { waitUntil: 'hydration' })
+    const toggle = page.getByRole('button', { name: /章節、目錄與歷史/ })
+    await toggle.focus()
+    await page.keyboard.press('Enter')
+    const panel = page.locator(`#${await toggle.getAttribute('aria-controls')}`)
+    await expect(panel).toBeVisible()
+    expect(await panel.evaluate(el => el.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(toggle).toBeFocused()
   })
 
   test('在內文左滑到下一頁、右滑回上一頁', async ({ page, goto }) => {

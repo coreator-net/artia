@@ -18,8 +18,12 @@ const artiaRoot = fileURLToPath(new URL('../../..', import.meta.url))
 /** 變體：在測試設定上再改一點（建置期的設定，只能各建一份） */
 const VARIANTS: Record<string, (config: SiteConfig) => void> = {
   default: () => {},
-  // 聯絡表單關閉
-  'contact-disabled': (config) => { config.contact.enabled = false },
+  // 聯絡表單關閉；也沒有關於頁內文、沒開使用條款（站內頁面「沒內容」的情況一起測）
+  'contact-disabled': (config) => {
+    config.contact.enabled = false
+    config.about.body = ''
+    config.terms.enabled = false
+  },
 }
 
 const variant = process.env.ARTIA_E2E_VARIANT || 'default'

@@ -12,10 +12,12 @@
   "theme": { "name": "classic" },
   "author": { "name": "E2E Author", "bio": "e2e bio", "avatar": "" },
   "contact": { "enabled": true, "fromName": "Artia E2E", "subjectPrefix": "[e2e]" },
+  "about": { "body": { "zh-TW": "ABOUT-E2E 第一段\n\n第二段", "en": "ABOUT-E2E first paragraph" } },
+  "terms": { "enabled": true, "owner": "E2E 站主", "effectiveDate": "2026-01-01", "additional": "TERMS-E2E 補充條款" },
   "hero": {
     "title": { "zh-TW": "Hero E2E", "en": "Hero E2E (en)" },
     "description": "e2e hero description",
-    "primary": { "label": { "zh-TW": "探索作品", "en": "Explore" }, "to": "/content" },
+    "primary": { "label": { "zh-TW": "探索作品", "en": "Explore" }, "to": "/works" },
     "secondary": { "label": { "zh-TW": "聯絡我們", "en": "Contact" }, "to": "/contact" }
   },
   "home": {

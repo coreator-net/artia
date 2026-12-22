@@ -27,18 +27,19 @@ test.describe('書籍目錄（側欄）', () => {
     await expect(bookMenu(page).getByRole('link', { name: /第二章/ })).toHaveClass(/font-bold/)
   })
 
-  // 新 bug：Content v3 會用檔名替沒有標題的頁面補上標題（「1. 第一章_1.md」→「第一章1」），
-  // buildChapterDisplayList 看不到空標題，續頁就不會顯示成「第一章 (2)」。
-  // 目錄、上一頁／下一頁、最新內容都顯示成「第一章1」。
-  test.fixme('沒有標題的續頁顯示成「上一章標題 (2)」', async ({ page, goto }) => {
+  // Content v3 會用檔名替沒有標題的頁面補上標題（「1. 第一章_1.md」→「第一章1」）；
+  // artia-content 以 Arthub 寫的空標題為準，目錄、上一頁／下一頁、頁名都顯示「第一章 (2)」
+  test('沒有標題的續頁顯示成「上一章標題 (2)」', async ({ page, goto }) => {
     await goto(BOOK.page1, { waitUntil: 'hydration' })
     await expect(bookMenu(page).getByRole('link', { name: /第一章 \(2\)/ })).toHaveAttribute('href', BOOK.page2)
     await expect(page.locator('body')).not.toContainText('第一章1')
+    await goto(BOOK.page2, { waitUntil: 'hydration' })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('第一章 (2)')
+    await expect(page).toHaveTitle(/^第一章 \(2\)/)
   })
 
-  // 新 bug：目錄頂端的書名連結用的是資料夾節點的標題（由資料夾名稱推出的「E2e Book」），
-  // 不是書籍介紹檔的 title（「E2E 測試書」）
-  test.fixme('目錄頂端的書名是書的標題', async ({ page, goto }) => {
+  // 書名用書籍介紹檔的 title（「E2E 測試書」），不是資料夾節點由資料夾名推出的「E2e Book」
+  test('目錄頂端的書名是書的標題', async ({ page, goto }) => {
     await goto(BOOK.page1, { waitUntil: 'hydration' })
     await expect(bookMenu(page).locator(`a[href="${BOOK.intro}"]`)).toHaveText(new RegExp(BOOK.title))
   })

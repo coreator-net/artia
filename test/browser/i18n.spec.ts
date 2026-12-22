@@ -97,7 +97,7 @@ test.describe('站內連結帶著目前語系', () => {
 
   test('英文首頁的內容清單介紹按鈕到 /en 的介紹頁', async ({ page, goto }) => {
     await goto('/en', { waitUntil: 'hydration' })
-    await page.getByRole('button', { name: 'E2e Book', exact: true }).locator('xpath=following-sibling::button').click()
+    await page.getByRole('button', { name: BOOK.title, exact: true }).locator('xpath=following-sibling::button').click()
     await expect(page).toHaveURL(`/en${BOOK.intro}`)
   })
 })

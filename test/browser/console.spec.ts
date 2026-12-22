@@ -29,12 +29,14 @@ test.describe('訪客在不同時區', () => {
   // 伺服器與瀏覽器時區不同（例如海外讀者）
   test.use({ timezoneId: 'America/Los_Angeles' })
 
-  // 新 bug：歷史時間軸用執行環境的時區格式化時間（toLocaleDateString），
-  // SSR（伺服器時區）與瀏覽器（訪客時區）結果不同，造成 hydration mismatch，畫面上的時間也會跳
-  test.fixme(`閱讀頁的歷史時間沒有 hydration mismatch`, async ({ page, goto }) => {
+  // 歷史時間軸以前用執行環境的時區格式化時間（toLocaleDateString），SSR（伺服器時區）與瀏覽器（訪客時區）
+  // 結果不同，造成 hydration mismatch；現在 SSR 輸出 UTC、掛載後才換成訪客時區（LocalTime）
+  test(`閱讀頁的歷史時間沒有 hydration mismatch`, async ({ page, goto }) => {
     const problems = collectProblems(page)
     await goto(BOOK.page1, { waitUntil: 'hydration' })
     await page.waitForLoadState('networkidle')
     expect(problems).toEqual([])
+    // 掛載後換成訪客（洛杉磯）的時間：2026-01-02T08:00Z 是當地 1 月 2 日 00:00
+    await expect(page.locator('time[datetime="2026-01-02T08:00:00.0000000Z"]')).toHaveText(/2026\/01\/02 上午12:00$/)
   })
 })

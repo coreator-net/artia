@@ -35,11 +35,12 @@ test.describe('不存在的內容', () => {
     expect(decodeURI(new URL(res.headers().location!, 'http://x').pathname)).toBe(BOOK.page1)
   })
 
-  // 已知（使用者要求補 about 頁）：頁首的「關於」連到 /about，但沒有這一頁；
+  // 頁首的「關於」以前連到不存在的 /about；現在關於頁與使用條款有內容才列連結。
   // 除了狀態碼也看畫面，避免把錯誤頁當成正常頁
-  test.fixme('頁首連結都不是死連結', async ({ page, goto }) => {
+  test('頁首與頁尾的連結都不是死連結', async ({ page, goto }) => {
     await goto('/', { waitUntil: 'hydration' })
-    const hrefs = await page.locator('header a[href^="/"]').evaluateAll(as => [...new Set(as.map(a => a.getAttribute('href')!))])
+    const hrefs = await page.locator('header a[href^="/"], footer a[href^="/"]').evaluateAll(as => [...new Set(as.map(a => a.getAttribute('href')!))])
+    expect(hrefs).toEqual(expect.arrayContaining(['/about', '/contact', '/terms']))
     for (const href of hrefs) {
       const res = await goto(href, { waitUntil: 'hydration' })
       expect(res?.status(), href).toBe(200)
