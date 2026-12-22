@@ -9,6 +9,9 @@ dist
 # Node dependencies
 node_modules
 
+# 測試覆蓋率報告（npm run test -- --coverage）
+coverage
+
 # Logs
 logs
 *.log
