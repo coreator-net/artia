@@ -50,6 +50,28 @@ describe('閱讀頁的上一頁／下一頁', () => {
   })
 })
 
+describe('閱讀頁的頁名（h1）', () => {
+  it('內文上方以 h1 顯示頁名；續頁是「第一章 (2)」', async () => {
+    routeState.path = '/content/書/2'
+    routeState.params = { slug: ['content', '書', '2'] }
+    fetchMock.mockResolvedValue({ ...bookPages[1], body: { type: 'minimark', value: [] } })
+
+    const wrapper = await mountSuspended(PageContent)
+    const headings = wrapper.findAll('h1')
+    expect(headings.map(h => h.text())).toEqual(['第一章 (2)'])
+  })
+
+  it('受保護頁在解鎖前只顯示頁名，不顯示內文', async () => {
+    routeState.path = '/content/書/1'
+    routeState.params = { slug: ['content', '書', '1'] }
+    fetchMock.mockResolvedValue({ ...bookPages[2], body: null, _protected: true, _passwordRequired: true })
+
+    const wrapper = await mountSuspended(PageContent)
+    expect(wrapper.find('h1').text()).toBe('第一章')
+    expect(wrapper.find('[class*="content-renderer"]').exists()).toBe(false)
+  })
+})
+
 describe('最新內容', () => {
   it('續頁顯示成「第一章 (2)」，跨書清單也照該書的閱讀順序計算', async () => {
     const wrapper = await mountSuspended(RecentContent)

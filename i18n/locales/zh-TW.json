@@ -19,7 +19,8 @@
     "viewIntro": "查看介紹",
     "bookMenu": "章節目錄",
     "empty": "目前沒有內容",
-    "viewIntroOf": "查看介紹：{title}"
+    "viewIntroOf": "查看介紹：{title}",
+    "author": "作者"
   },
   "page": {
     "loading": "載入中...",

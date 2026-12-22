@@ -71,12 +71,14 @@
   /* Text Colors */
   --artia-color-text: #111827;
   --artia-color-text-secondary: #6b7280;
-  --artia-color-text-muted: #9ca3af;
+  /* 弱化文字（日期、空狀態）：仍要在 bg、surface 上達到 WCAG AA 4.5:1（test/unit/themeContrast.spec.ts） */
+  --artia-color-text-muted: #6b7280;
   
   /* Feedback Colors */
   --artia-color-success: #10b981;
   --artia-color-warning: #f59e0b;
-  --artia-color-error: #ef4444;
+  /* 錯誤訊息是文字，也要達到 AA 4.5:1 */
+  --artia-color-error: #dc2626;
   
   /* Spacing */
   --artia-spacing-xs: 0.25rem;

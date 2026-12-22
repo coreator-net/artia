@@ -980,3 +980,11 @@
 .artia-input-error-theme-classic {
   border-color: var(--artia-color-error, #dc2626) !important;
 }
+
+/* --------------------------------------------------------------------------
+   Page Title - 閱讀頁內文上方的頁名（h1）
+   -------------------------------------------------------------------------- */
+.artia-page-title-theme-classic {
+  @apply text-2xl font-bold mb-4;
+  color: var(--artia-color-text);
+}

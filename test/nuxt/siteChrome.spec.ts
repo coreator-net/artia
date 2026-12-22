@@ -118,7 +118,7 @@ describe('HeroSection', () => {
 
     Object.assign(site().hero, { primary: { label: '', to: '/x' }, secondary: { label: '', to: '' } })
     const empty = await mountSuspended(HeroSection)
-    expect(empty.find('nav').exists()).toBe(false)
+    expect(empty.find('[class*="hero-actions"]').exists()).toBe(false)
   })
 })
 
@@ -159,7 +159,7 @@ describe('TheFooter', () => {
       ['使用條款', '/terms'],
     ])
     expect(wrapper.find('a[href="#"]').exists()).toBe(false)
-    expect(wrapper.find('h4').text()).toBe('關於')
+    expect(wrapper.find('h2').text()).toBe('關於')
   })
 
   it('目的地沒有內容的連結不列出：聯絡表單關閉、關於頁沒有內文、使用條款沒開', async () => {
@@ -185,7 +185,7 @@ describe('看起來像數字的設定值（環境變數時代會被 destr 轉成
     Object.assign(site().author, { name: '2024', avatar: '' })
     const wrapper = await mountSuspended(SidebarAuthor)
     expect(wrapper.find('figcaption').text()).toBe('2')
-    expect(wrapper.find('h3').text()).toBe('2024')
+    expect(wrapper.find('h2').text()).toBe('2024')
   })
 })
 

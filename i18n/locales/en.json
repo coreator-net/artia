@@ -19,7 +19,8 @@
     "viewIntro": "View Introduction",
     "bookMenu": "Chapters",
     "empty": "No content yet",
-    "viewIntroOf": "View introduction: {title}"
+    "viewIntroOf": "View introduction: {title}",
+    "author": "Author"
   },
   "page": {
     "loading": "Loading...",

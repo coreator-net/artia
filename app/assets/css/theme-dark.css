@@ -12,9 +12,17 @@
    App Layout - 整體應用佈局
    -------------------------------------------------------------------------- */
 .artia-app-theme-dark {
+  /* 深色主題的色票：文字類的顏色要在 bg、surface 上達到 WCAG AA 4.5:1（test/unit/themeContrast.spec.ts） */
+  --artia-color-bg: #0f172a;
+  --artia-color-surface: #1e293b;
+  --artia-color-text: #f1f5f9;
+  --artia-color-text-secondary: #94a3b8;
+  --artia-color-text-muted: #94a3b8;
+  --artia-color-error: #f87171;
+
   @apply min-h-screen flex flex-col;
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: var(--artia-color-bg);
+  color: var(--artia-color-text);
 }
 
 .artia-app-main-theme-dark {
@@ -308,7 +316,7 @@
 
 .artia-sidebar-toc-empty-theme-dark {
   @apply text-sm;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 /* --------------------------------------------------------------------------
@@ -586,12 +594,12 @@
 }
 
 .artia-recent-search-input-theme-dark::placeholder {
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 .artia-recent-search-clear-theme-dark {
   @apply absolute right-10 px-2 text-sm cursor-pointer;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
   background: transparent;
   border: none;
 }
@@ -602,7 +610,7 @@
 
 .artia-recent-search-icon-theme-dark {
   @apply absolute right-3 text-sm;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 .artia-recent-search-count-theme-dark {
@@ -658,7 +666,7 @@
 
 .artia-card-meta-theme-dark {
   @apply text-xs;
-  color: #94a3b8;
+  color: var(--artia-color-text-muted);
 }
 
 .artia-card-desc-theme-dark {
@@ -929,7 +937,7 @@
 
 .artia-sidebar-history-time-theme-dark {
   @apply text-xs shrink-0;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 .artia-sidebar-history-commit-theme-dark {
@@ -939,12 +947,12 @@
 
 .artia-sidebar-history-datetime-theme-dark {
   @apply text-xs;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 .artia-sidebar-history-empty-theme-dark {
   @apply text-sm;
-  color: #64748b;
+  color: var(--artia-color-text-muted);
 }
 
 /* --------------------------------------------------------------------------
@@ -1006,4 +1014,12 @@
 
 .artia-input-error-theme-dark {
   border-color: #f87171 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Page Title - 閱讀頁內文上方的頁名（h1）
+   -------------------------------------------------------------------------- */
+.artia-page-title-theme-dark {
+  @apply text-2xl font-bold mb-4;
+  color: var(--artia-color-text);
 }

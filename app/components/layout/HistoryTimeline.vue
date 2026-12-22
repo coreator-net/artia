@@ -7,6 +7,9 @@ import { relativeTime } from '~/utils/dateTime'
 
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+
+// 側欄是一個有名稱的地標（complementary），名稱就是它的標題
+const headingId = useId()
 // 取得當前頁面的歷史記錄（與頁面主體共用同一份內容）
 const { data: page } = await useContentPage()
 // 上鎖頁的摘要沒有歷史紀錄（commit 訊息可能透露內文），解鎖後才有
@@ -38,8 +41,8 @@ const formatRelativeTime = (isoTime: string): string => {
 </script>
 
 <template>
-  <aside :class="themeT('sidebar-history')">
-    <h3 :class="themeT('sidebar-history-title')">{{ t('history.title') }}</h3>
+  <aside :class="themeT('sidebar-history')" :aria-labelledby="headingId">
+    <h2 :id="headingId" :class="themeT('sidebar-history-title')">{{ t('history.title') }}</h2>
     <div v-if="historyRecords && historyRecords.length > 0" :class="themeT('sidebar-history-timeline')">
       <div 
         v-for="(record, index) in historyRecords" 

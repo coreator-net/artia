@@ -16,19 +16,6 @@ const site = useSiteConfig()
 // 頁面內容：與目錄（TOC）共用同一份資料。拿不到時頁面（pages/[...slug].vue）已經轉成錯誤頁，這裡不再處理
 const { data: page } = await useContentPage()
 
-// SEO：標題「頁名 – 站名」、該頁的描述（受保護頁不帶描述，沿用全站預設）
-const siteName = computed(() => site.site.name || t('site.name'))
-const seoTitle = computed(() => contentPageTitle(page.value, siteName.value))
-const seoDescription = computed(() => contentPageDescription(page.value))
-useSeoMeta({
-  title: seoTitle,
-  ogTitle: seoTitle,
-  twitterTitle: seoTitle,
-  description: seoDescription,
-  ogDescription: seoDescription,
-  twitterDescription: seoDescription,
-})
-
 // 內容本身的語言（內容只有一份，以站台語系 site.locale 寫成）
 const articleLang = computed(() => contentLanguage(locales.value, site.site.locale))
 
@@ -53,6 +40,23 @@ const { data: siblingList } = await useAsyncData(
 // 依閱讀順序排好，續頁（Arthub 的空標題）顯示成「上一章 (2)」
 const siblings = computed(() => buildChapterDisplayList(sortContentItems(siblingList.value, { filterPages: true })))
 
+// 頁名（內文上方的 h1、SEO 標題）：與書籍目錄、前後頁同一個顯示標題，續頁是「上一章 (2)」
+const pageTitle = computed(() =>
+  siblings.value.find(item => item.path === page.value?.path)?.displayTitle || page.value?.title || '')
+
+// SEO：標題「頁名 – 站名」、該頁的描述（受保護頁不帶描述，沿用全站預設）
+const siteName = computed(() => site.site.name || t('site.name'))
+const seoTitle = computed(() => contentPageTitle({ title: pageTitle.value }, siteName.value))
+const seoDescription = computed(() => contentPageDescription(page.value))
+useSeoMeta({
+  title: seoTitle,
+  ogTitle: seoTitle,
+  twitterTitle: seoTitle,
+  description: seoDescription,
+  ogDescription: seoDescription,
+  twitterDescription: seoDescription,
+})
+
 // 密碼驗證成功：直接換掉共用的頁面資料，目錄（TOC）也會跟著拿到內文
 const showPasswordPrompt = computed(() => Boolean(page.value?._passwordRequired))
 
@@ -72,6 +76,9 @@ const isPageContent = computed(() => {
 <template>
   <article :class="themeT('page-article')" :lang="articleLang">
     <section v-if="page">
+      <!-- 頁名：受保護頁在解鎖前也顯示（只有頁名，沒有內文） -->
+      <h1 v-if="pageTitle" :class="themeT('page-title')">{{ pageTitle }}</h1>
+
       <!-- 顯示密碼提示 -->
       <LayoutPageContentPasswordPrompt
         v-if="showPasswordPrompt"

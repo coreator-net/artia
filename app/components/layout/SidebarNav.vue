@@ -1,7 +1,7 @@
 <template>
-  <aside :class="themeT(classPrefix)">
-    <h3 :class="themeT(`${classPrefix}-title`)">{{ displayTitle }}</h3>
-    <nav>
+  <aside :class="themeT(classPrefix)" :aria-labelledby="headingId">
+    <h2 :id="headingId" :class="themeT(`${classPrefix}-title`)">{{ displayTitle }}</h2>
+    <nav :aria-labelledby="headingId">
       <ul :class="themeT(`${classPrefix}-list`)">
         <!-- 使用遞迴元件渲染多層結構 -->
         <LayoutSidebarNavItem 
@@ -39,6 +39,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+
+// 側欄是一個有名稱的地標（complementary），名稱就是它的標題
+const headingId = useId()
 
 const displayTitle = computed(() => props.title || t('sidebar.title'))
 

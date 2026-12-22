@@ -1,7 +1,7 @@
 <template>
-  <aside v-if="bookNode" :class="themeT(classPrefix)">
-    <h3 :class="themeT(`${classPrefix}-title`)">{{ displayTitle }}</h3>
-    <nav>
+  <aside v-if="bookNode" :class="themeT(classPrefix)" :aria-labelledby="headingId">
+    <h2 :id="headingId" :class="themeT(`${classPrefix}-title`)">{{ displayTitle }}</h2>
+    <nav :aria-labelledby="headingId">
       <ul :class="themeT(`${classPrefix}-list`)">
         <!-- 書籍介紹連結（如果有的話） -->
         <li v-if="bookIntroPath">
@@ -46,6 +46,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+
+// 側欄是一個有名稱的地標（complementary），名稱就是它的標題
+const headingId = useId()
 // 目前的內容路徑（不含語系前綴、已解碼），直接與導覽樹的 path 比對
 const currentPath = useContentPath()
 

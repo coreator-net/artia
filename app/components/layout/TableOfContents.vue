@@ -5,6 +5,9 @@
  */
 const { t: themeT } = useTheme()
 const { t } = useI18n()
+
+// 側欄是一個有名稱的地標（complementary），名稱就是它的標題
+const headingId = useId()
 // 與頁面主體共用同一份內容；受保護的頁面解鎖前 body 為 null，目錄就是空的
 const { data: page } = await useContentPage()
 const toc = computed(() => page.value?.body?.toc?.links ?? [])
@@ -23,9 +26,9 @@ const scrollToHeading = (id: string) => {
 </script>
 
 <template>
-  <aside :class="themeT('sidebar-toc')">
-    <h3 :class="themeT('sidebar-toc-title')">{{ t('toc.title') }}</h3>
-    <nav v-if="toc && toc.length > 0">
+  <aside :class="themeT('sidebar-toc')" :aria-labelledby="headingId">
+    <h2 :id="headingId" :class="themeT('sidebar-toc-title')">{{ t('toc.title') }}</h2>
+    <nav v-if="toc && toc.length > 0" :aria-labelledby="headingId">
       <ul :class="themeT('sidebar-toc-list')">
         <li 
           v-for="item in toc" 

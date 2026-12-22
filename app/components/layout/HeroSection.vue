@@ -28,7 +28,8 @@ const actions = computed(() =>
     <p :class="themeT('hero-desc')">
       {{ text(hero.description) }}
     </p>
-    <nav v-if="actions.length > 0" :class="themeT('hero-actions')">
+    <!-- 行動按鈕不是站內導覽，不做成 nav 地標（頁首已經有主選單） -->
+    <div v-if="actions.length > 0" :class="themeT('hero-actions')">
       <template v-for="action in actions" :key="action.kind">
         <NuxtLink v-if="isExternal(action.to)" :to="action.to" external :class="themeT(`btn-${action.kind}`)">
           {{ action.label }}
@@ -37,6 +38,6 @@ const actions = computed(() =>
           {{ action.label }}
         </NuxtLinkLocale>
       </template>
-    </nav>
+    </div>
   </header>
 </template>

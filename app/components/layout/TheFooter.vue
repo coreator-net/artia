@@ -25,7 +25,7 @@ const links = computed(() => [
 
         <!-- Links：與頁首導覽同一組真實頁面，不放沒有目的地的連結；一個都沒有就整段不顯示 -->
         <section v-if="links.length > 0">
-          <h4 :class="themeT('footer-section-title')">{{ t('footer.about') }}</h4>
+          <h2 :class="themeT('footer-section-title')">{{ t('footer.about') }}</h2>
           <ul :class="themeT('footer-links')">
             <li v-for="link in links" :key="link.to">
               <NuxtLinkLocale :to="link.to" :class="themeT('header-link')">{{ t(link.label) }}</NuxtLinkLocale>

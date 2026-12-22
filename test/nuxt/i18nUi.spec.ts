@@ -36,7 +36,7 @@ describe('英文介面', () => {
     Object.assign(site.terms, { enabled: true, effectiveDate: '2026-01-01' })
     try {
       const wrapper = await mountSuspended(TheFooter, en)
-      expect(wrapper.find('h4').text()).toBe('About')
+      expect(wrapper.find('h2').text()).toBe('About')
       expect(wrapper.findAll('ul a').map(a => a.text())).toEqual(['About', 'Terms of use'])
     } finally {
       site.about.body = body
@@ -47,7 +47,7 @@ describe('英文介面', () => {
   it('目錄：標題與空狀態', async () => {
     fetchMock.mockResolvedValue({ path: '/a', title: 'A', body: null })
     const wrapper = await mountSuspended(TableOfContents, en)
-    expect(wrapper.find('h3').text()).toBe('Contents')
+    expect(wrapper.find('h2').text()).toBe('Contents')
     expect(wrapper.text()).toContain('This page has no table of contents')
   })
 
