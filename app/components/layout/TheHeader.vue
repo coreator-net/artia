@@ -1,7 +1,10 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
 const { t: themeT } = useTheme()
-const { t } = useI18n()
+const { t, locale, locales } = useI18n()
+
+// 切換到其他語系的連結（目前語系不列出）
+const otherLocales = computed(() => locales.value.filter(l => l.code !== locale.value))
 </script>
 
 <template>
@@ -10,16 +13,22 @@ const { t } = useI18n()
       <ul :class="themeT('header-nav')">
         <!-- Logo -->
         <li>
-          <NuxtLink to="/" :class="themeT('header-logo')">
+          <NuxtLinkLocale to="/" :class="themeT('header-logo')">
             {{ config.public.siteName }}
-          </NuxtLink>
+          </NuxtLinkLocale>
         </li>
 
         <!-- Navigation -->
         <li :class="themeT('header-menu')">
-          <NuxtLink to="/" :class="themeT('header-link')">{{ t('nav.home') }}</NuxtLink>
-          <NuxtLink to="/about" :class="themeT('header-link')">{{ t('nav.about') }}</NuxtLink>
-          <NuxtLink to="/contact" :class="themeT('header-link')">{{ t('nav.contact') }}</NuxtLink>
+          <NuxtLinkLocale to="/" :class="themeT('header-link')">{{ t('nav.home') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/about" :class="themeT('header-link')">{{ t('nav.about') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/contact" :class="themeT('header-link')">{{ t('nav.contact') }}</NuxtLinkLocale>
+          <SwitchLocalePathLink
+            v-for="l in otherLocales"
+            :key="l.code"
+            :locale="l.code"
+            :class="themeT('header-link')"
+          >{{ l.name }}</SwitchLocalePathLink>
         </li>
 
         <!-- Mobile Menu Button -->

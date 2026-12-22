@@ -5,12 +5,12 @@
       <ul :class="themeT(`${classPrefix}-list`)">
         <!-- 書籍介紹連結（如果有的話） -->
         <li v-if="bookIntroPath">
-          <NuxtLink 
+          <NuxtLinkLocale 
             :to="bookIntroPath"
             :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrentPath(bookIntroPath) }]"
           >
             📖 {{ bookNode.title }}
-          </NuxtLink>
+          </NuxtLinkLocale>
         </li>
         <!-- 章節列表 -->
         <LayoutSidebarBookMenuItem 
@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { sortContentItems } from '~/utils/contentSort'
-import { buildChapterDisplayList, decodeRoutePath, findBookNode, isIntroItem } from '~/utils/contentTree'
+import { buildChapterDisplayList, findBookNode, isIntroItem } from '~/utils/contentTree'
 
 interface Props {
   title?: string
@@ -45,10 +45,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t: themeT } = useTheme()
 const { t } = useI18n()
-const route = useRoute()
-
-// 內容路徑是原字，路由路徑是編碼過的，先解碼再比對
-const currentPath = computed(() => decodeRoutePath(route.path))
+// 目前的內容路徑（不含語系前綴、已解碼），直接與導覽樹的 path 比對
+const currentPath = useContentPath()
 
 const displayTitle = computed(() => props.title || t('sidebar.bookMenu'))
 

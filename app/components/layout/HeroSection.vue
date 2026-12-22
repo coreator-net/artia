@@ -14,9 +14,9 @@ const { t: themeT } = useTheme()
       {{ config.public.heroDescription }}
     </p>
     <nav :class="themeT('hero-actions')">
-      <NuxtLink to="/" :class="themeT('btn-primary')">
+      <NuxtLinkLocale to="/" :class="themeT('btn-primary')">
         {{ config.public.heroCtaPrimary }}
-      </NuxtLink>
+      </NuxtLinkLocale>
       <button :class="themeT('btn-secondary')">{{ config.public.heroCtaSecondary }}</button>
     </nav>
   </header>

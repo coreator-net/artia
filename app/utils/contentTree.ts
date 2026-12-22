@@ -107,15 +107,3 @@ export function buildChapterDisplayList(chapters: ArtiaNavItem[]): ChapterDispla
 
   return result
 }
-
-/**
- * 路由路徑是百分比編碼過的（vue-router），內容路徑則是原字；
- * 比對前先解碼。遇到不合法的編碼就原樣回傳。
- */
-export function decodeRoutePath(path: string): string {
-  try {
-    return decodeURI(path)
-  } catch {
-    return path
-  }
-}

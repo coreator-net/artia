@@ -10,7 +10,7 @@ const password = ref('')
 const loading = ref(false)
 const error = ref('')
 
-const route = useRoute()
+const contentPath = useContentPath()
 const { verifyPassword } = useProtectedContent()
 
 const handleSubmit = async () => {
@@ -23,7 +23,7 @@ const handleSubmit = async () => {
   error.value = ''
   
   try {
-    const result = await verifyPassword(route.path, password.value)
+    const result = await verifyPassword(contentPath.value, password.value)
     
     if (result.success) {
       emit('authenticated', result.content)

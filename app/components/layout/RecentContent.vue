@@ -224,7 +224,7 @@ watch(searchQuery, () => {
     <!-- 內容列表 -->
     <ul v-if="displayPages.length > 0" ref="listRef" :class="themeT('recent-list')">
       <li v-for="(page, index) in displayPages" :key="page.path" :data-index="index">
-        <NuxtLink :to="page.path" :class="themeT('recent-item')">
+        <NuxtLinkLocale :to="page.path" :class="themeT('recent-item')">
           <div :class="themeT('recent-item-header')">
             <h3 :class="themeT('recent-item-title')">{{ page.title }}</h3>
             <time :class="themeT('recent-item-time')">{{ 
@@ -237,7 +237,7 @@ watch(searchQuery, () => {
             :class="themeT('recent-item-desc')" 
             v-html="parseSimpleMarkdown(page.description) || t('content.clickForMore')"
           ></p>
-        </NuxtLink>
+        </NuxtLinkLocale>
       </li>
     </ul>
     

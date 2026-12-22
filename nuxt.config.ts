@@ -5,8 +5,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-22',
 
   // nuxt-content-assets 必須排在 @nuxt/content 之前（官方 README 要求）
-  // modules/artia-content 為本地模組，由 Nuxt 自動載入
+  // modules/artia-content 明確排在最前面：它在 content:file:afterParse 先把 Markdown 編碼過的
+  // 相對圖片網址解碼，nuxt-content-assets 才比對得到中文檔名的圖片（hook 依模組註冊順序執行）
   modules: [
+    '~~/modules/artia-content',
     'nuxt-content-assets',
     '@nuxt/content',
     '@nuxtjs/i18n',
@@ -35,6 +37,18 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
+  typescript: {
+    // 本地模組（modules/*/）不在 Nuxt 預設的 node tsconfig 範圍內，補進來一起型別檢查
+    // （test/unit/ 會用到伺服器端與集合型別，另有 test/unit/tsconfig.json）
+    nodeTsConfig: {
+      include: ['../modules/**/*'],
+    },
+    // shared/ 的內容 API 型別建立在 content.config.ts 產生的集合型別上
+    sharedTsConfig: {
+      include: ['./content/types.d.ts'],
+    },
+  },
+
   // Nuxt Content v3 設定（集合定義在 content.config.ts）
   content: {
     build: {
@@ -60,16 +74,14 @@ export default defineNuxtConfig({
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
     ],
     defaultLocale: (process.env.NUXT_PUBLIC_DEFAULT_LOCALE || 'zh-TW') as 'zh-TW' | 'en',
-    strategy: 'no_prefix',
+    // 預設語系不帶前綴（網址與升級前相同），其他語系加前綴（/en/…），每個語系都有可索引的網址
+    strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
   },
 
   // 應用程式設定
   app: {
     head: {
-      htmlAttrs: {
-        lang: process.env.NUXT_PUBLIC_DEFAULT_LOCALE || 'zh-TW',
-      },
       title: process.env.NUXT_PUBLIC_SITE_NAME || 'Artia',
       meta: [
         { charset: 'utf-8' },
@@ -101,7 +113,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         ...(process.env.NUXT_PUBLIC_SITE_URL 
-          ? [{ rel: 'canonical', href: process.env.NUXT_PUBLIC_SITE_URL }] 
+          ? [{ rel: 'canonical' as const, href: process.env.NUXT_PUBLIC_SITE_URL }] 
           : []),
       ],
       script: [
@@ -116,7 +128,7 @@ export default defineNuxtConfig({
         ] : []),
         // Google AdSense
         ...(process.env.NUXT_PUBLIC_ADSENSE_ID ? [
-          { src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NUXT_PUBLIC_ADSENSE_ID}`, async: true, crossorigin: 'anonymous' },
+          { src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NUXT_PUBLIC_ADSENSE_ID}`, async: true, crossorigin: 'anonymous' as const },
         ] : []),
       ],
     },

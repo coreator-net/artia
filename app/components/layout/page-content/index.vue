@@ -3,10 +3,11 @@
  * LayoutPageContent - 頁面主要內容
  * 用於 layout 系統，渲染 Nuxt Content 內容（經過密碼保護 API）
  */
+import type { ContentCollectionItem } from '@nuxt/content'
 import type { ContentPageResponse } from '#shared/types/content'
 import { sortContentItems } from '~/utils/contentSort'
 
-const route = useRoute()
+const contentPath = useContentPath()
 const { t: themeT } = useTheme()
 
 // 頁面內容：與目錄（TOC）共用同一份資料
@@ -19,17 +20,19 @@ const siblingFilter = computed(() => {
   return null
 })
 
+type SiblingItem = Pick<ContentCollectionItem, 'path' | 'title' | 'type' | 'sortAnchor'>
+
 const { data: siblingList } = await useAsyncData(
   () => `content-siblings:${siblingFilter.value?.field}:${siblingFilter.value?.value}`,
-  () => {
+  async (): Promise<SiblingItem[]> => {
     const filter = siblingFilter.value
-    if (!filter) return Promise.resolve([])
+    if (!filter) return []
     return queryPublishedContent()
       .where(filter.field, '=', filter.value)
       .select('path', 'title', 'type', 'sortAnchor')
       .all()
   },
-  { default: () => [] },
+  { default: (): SiblingItem[] => [] },
 )
 
 const siblings = computed(() => sortContentItems(siblingList.value, { filterPages: true }))
@@ -53,7 +56,7 @@ const isPageContent = computed(() => {
       <p>Error: {{ error.message }}</p>
     </section>
     <section v-else-if="!page">
-      <p>Loading or not found: {{ route.path }}</p>
+      <p>Loading or not found: {{ contentPath }}</p>
     </section>
     <section v-else>
       <!-- 顯示密碼提示 -->

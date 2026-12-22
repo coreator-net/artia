@@ -27,14 +27,14 @@
     </template>
     <!-- 沒有子項目的單一頁面（章節） -->
     <template v-else>
-      <NuxtLink 
+      <NuxtLinkLocale 
         :to="item.path"
         :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrent }]"
         :style="{ paddingLeft: `${effectiveDepth * 0.75}rem` }"
         :title="displayTitle || item.path"
       >
         {{ icon }} {{ displayTitle }}
-      </NuxtLink>
+      </NuxtLinkLocale>
     </template>
   </li>
 </template>

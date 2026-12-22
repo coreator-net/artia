@@ -35,14 +35,14 @@
     </template>
     <!-- 沒有子項目的單一文件 -->
     <template v-else>
-      <NuxtLink 
+      <NuxtLinkLocale 
         :to="item.path"
         :class="themeT('sidebar-content-link')"
         :style="{ paddingLeft: `${depth * 0.75}rem` }"
         :title="item.title"
       >
         {{ typeIcon }} {{ item.title }}
-      </NuxtLink>
+      </NuxtLinkLocale>
     </template>
   </li>
 </template>
@@ -100,10 +100,11 @@ const introPath = computed(() => introItem.value?.path || null)
 // 判斷介紹檔案的類型
 const introType = computed(() => introItem.value?.type || null)
 
-// 導航到介紹頁面
+// 導航到介紹頁面（非預設語系要補語系前綴）
+const localePath = useLocalePath()
 const navigateToIntro = () => {
   if (introPath.value) {
-    navigateTo(introPath.value)
+    navigateTo(localePath(introPath.value))
   }
 }
 

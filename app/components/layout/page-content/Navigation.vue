@@ -20,6 +20,8 @@ const props = defineProps<Props>()
 const { t: themeT } = useTheme()
 const { t } = useI18n()
 const router = useRouter()
+// 滑動換頁時要補語系前綴（連結本身用 NuxtLinkLocale）
+const localePath = useLocalePath()
 
 // 滑動手勢處理
 const touchStartX = ref(0)
@@ -43,12 +45,12 @@ const handleSwipe = () => {
   if (diff > 0) {
     // 左滑 -> 下一頁
     if (nextPage.value?.path) {
-      router.push(nextPage.value.path)
+      router.push(localePath(nextPage.value.path))
     }
   } else {
     // 右滑 -> 上一頁
     if (prevPage.value?.path) {
-      router.push(prevPage.value.path)
+      router.push(localePath(prevPage.value.path))
     }
   }
 }
@@ -124,13 +126,13 @@ const displayPageNumbers = computed(() => {
 
 <template>
   <nav v-if="siblings.length > 0" :class="themeT('page-pagination')">
-    <NuxtLink
+    <NuxtLinkLocale
       v-if="prevPage"
       :to="prevPage.path"
       :class="themeT('page-pagination-prev')"
     >
       ← {{ prevPage.title || t('page.prev') }}
-    </NuxtLink>
+    </NuxtLinkLocale>
     <span v-else></span>
     
     <!-- 頁碼選擇器 -->
@@ -139,7 +141,7 @@ const displayPageNumbers = computed(() => {
         <span v-if="pageItem.isEllipsis" :class="themeT('page-ellipsis')">
           ...
         </span>
-        <NuxtLink
+        <NuxtLinkLocale
           v-else
           :to="siblings[pageItem.index]?.path"
           :class="[
@@ -148,17 +150,17 @@ const displayPageNumbers = computed(() => {
           ]"
         >
           {{ pageItem.index + 1 }}
-        </NuxtLink>
+        </NuxtLinkLocale>
       </template>
     </div>
     
-    <NuxtLink
+    <NuxtLinkLocale
       v-if="nextPage"
       :to="nextPage.path"
       :class="themeT('page-pagination-next')"
     >
       {{ nextPage.title || t('page.next') }} →
-    </NuxtLink>
+    </NuxtLinkLocale>
     <span v-else></span>
   </nav>
 </template>
