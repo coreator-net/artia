@@ -1,5 +1,5 @@
 /**
- * useLayout - 動態頁面佈局系統
+ * useArtiaLayout - 動態頁面佈局系統
  * 
  * 透過環境變數設定頁面各區域要顯示的元件
  * 支援首頁(home)和閱讀頁(read)兩種佈局
@@ -8,7 +8,7 @@
  * @example
  * ```vue
  * <script setup>
- * const { getSlotComponents, isSlotEnabled } = useLayout()
+ * const { getSlotComponents, isSlotEnabled } = useArtiaLayout()
  * </script>
  * 
  * <template>
@@ -171,9 +171,9 @@ function parseComponents(value: string | undefined): ParsedComponent[] {
 }
 
 /**
- * useLayout composable
+ * useArtiaLayout composable
  */
-export function useLayout() {
+export function useArtiaLayout() {
   const config = useRuntimeConfig()
   
   /**

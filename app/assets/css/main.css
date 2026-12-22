@@ -8,18 +8,47 @@
    - theme-classic.css - 經典主題（明亮）
    - theme-dark.css    - 深色主題
    
-   注意：主題檔案由 nuxt.config.ts 的 css 陣列引入
-   
+   注意：主題檔案由本檔以 @import 引入，與 Tailwind 一起編譯，
+   主題裡的 @apply 才能用到 Tailwind 的工具類別（Tailwind CSS v4）
+
    開發新主題：
    1. 複製 theme-classic.css 為 theme-{name}.css
    2. 修改所有 -theme-classic 為 -theme-{name}
-   3. 在 nuxt.config.ts 的 css 陣列加入 '~/assets/css/theme-{name}.css'
+   3. 在本檔開頭加入 @import "./theme-{name}.css";
    4. 在 .env 設定 NUXT_PUBLIC_THEME="{name}"
    ========================================================================== */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./theme-classic.css";
+@import "./theme-dark.css";
+
+@plugin "@tailwindcss/typography";
+
+/* ==========================================================================
+   Tailwind 設計變數（取代 v3 的 tailwind.config.ts）
+   ========================================================================== */
+@theme {
+  /* 自訂顏色：primary */
+  --color-primary-50: #f0f9ff;
+  --color-primary-100: #e0f2fe;
+  --color-primary-200: #bae6fd;
+  --color-primary-300: #7dd3fc;
+  --color-primary-400: #38bdf8;
+  --color-primary-500: #0ea5e9;
+  --color-primary-600: #0284c7;
+  --color-primary-700: #0369a1;
+  --color-primary-800: #075985;
+  --color-primary-900: #0c4a6e;
+  --color-primary-950: #082f49;
+
+  /* 自訂字體 */
+  --font-sans: 'Noto Sans TC', sans-serif;
+  --font-serif: 'Noto Serif TC', serif;
+
+  /* 自訂圓角 */
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
 
 /* ==========================================================================
    Global CSS Variables - 全域預設變數
@@ -74,6 +103,21 @@
    Base Styles - 全域基礎樣式
    ========================================================================== */
 @layer base {
+  /* 邊框預設色跟著主題變數（Tailwind v4 的預設是 currentColor） */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--artia-color-border);
+  }
+
+  /* 按鈕維持手指游標（Tailwind v4 的 preflight 改回瀏覽器預設） */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   html {
     @apply scroll-smooth;
     font-family: var(--artia-font-sans);
@@ -89,14 +133,12 @@
 /* ==========================================================================
    Utilities - 工具類別
    ========================================================================== */
-@layer utilities {
-  .artia-scrollbar-hide {
-    @apply overflow-hidden;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+@utility artia-scrollbar-hide {
+  @apply overflow-hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 
-  .artia-scrollbar-hide::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     @apply hidden;
   }
 }

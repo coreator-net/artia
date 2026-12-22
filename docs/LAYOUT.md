@@ -118,9 +118,9 @@ NUXT_PUBLIC_LAYOUT_READ_LEFT="toc"
 NUXT_PUBLIC_LAYOUT_READ_RIGHT="author"
 ```
 
-## 使用 useLayout Composable
+## 使用 useArtiaLayout Composable
 
-在 Vue 元件中使用 `useLayout` composable：
+在 Vue 元件中使用 `useArtiaLayout` composable：
 
 ```vue
 <script setup>
@@ -129,7 +129,7 @@ const {
   getSlotComponent,   // 取得位置的元件名稱
   hasLeftSidebar,     // 檢查是否有左側邊欄
   hasRightSidebar,    // 檢查是否有右側邊欄
-} = useLayout()
+} = useArtiaLayout()
 
 // 檢查首頁左側是否有元件
 if (isSlotEnabled('home', 'left')) {
@@ -141,11 +141,11 @@ if (isSlotEnabled('home', 'left')) {
 ## 建立自訂元件
 
 1. 在 `components/layout/` 建立新元件
-2. 在 `composables/useLayout.ts` 的 `componentMap` 中註冊
+2. 在 `composables/useArtiaLayout.ts` 的 `componentMap` 中註冊
 3. 在 `.env` 中使用新元件名稱
 
 ```typescript
-// composables/useLayout.ts
+// composables/useArtiaLayout.ts
 const componentMap: Record<LayoutComponent, string> = {
   // ... 現有元件
   myWidget: 'LayoutMyWidget',  // 新增

@@ -97,9 +97,9 @@ const config = useRuntimeConfig()
 </template>
 ```
 
-### 步驟 2：在 useLayout 註冊元件
+### 步驟 2：在 useArtiaLayout 註冊元件
 
-編輯 `composables/useLayout.ts`：
+編輯 `composables/useArtiaLayout.ts`：
 
 ```typescript
 // 1. 在 LayoutComponent 類型中加入新元件名稱
@@ -285,7 +285,7 @@ const links = computed(() => [
 ### 2. 註冊元件
 
 ```typescript
-// composables/useLayout.ts
+// composables/useArtiaLayout.ts
 export type LayoutComponent = 
   | 'author' 
   | 'navigation' 

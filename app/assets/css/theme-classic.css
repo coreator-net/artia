@@ -78,7 +78,7 @@
 }
 
 .artia-language-switcher-btn-theme-classic {
-  @apply px-2 py-1 text-sm transition-colors rounded;
+  @apply px-2 py-1 text-sm transition-colors rounded-sm;
   color: var(--artia-color-text-secondary);
   border: 1px solid var(--artia-color-border);
 }
@@ -347,7 +347,7 @@
 
 .artia-page-pagination-prev-theme-classic,
 .artia-page-pagination-next-theme-classic {
-  @apply inline-flex items-center gap-2 text-sm font-medium transition-colors px-3 py-2 rounded border shrink-0;
+  @apply inline-flex items-center gap-2 text-sm font-medium transition-colors px-3 py-2 rounded-sm border shrink-0;
   color: var(--artia-color-text);
   border-color: var(--artia-color-border);
   background-color: transparent;
@@ -700,7 +700,7 @@
 }
 
 .artia-input-theme-classic:focus {
-  @apply outline-none;
+  @apply outline-hidden;
   border-color: var(--artia-color-text);
 }
 

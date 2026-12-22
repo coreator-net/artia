@@ -165,25 +165,3 @@ const displayPageNumbers = computed(() => {
     <span v-else></span>
   </nav>
 </template>
-
-<style scoped>
-.page-pagination {
-  @apply flex justify-between items-center gap-4;
-}
-
-.page-numbers {
-  @apply flex gap-2 items-center flex-wrap;
-}
-
-.page-number {
-  @apply px-3 py-1 rounded border transition-colors;
-}
-
-.page-number-active {
-  @apply bg-blue-500 text-white border-blue-500;
-}
-
-.page-ellipsis {
-  @apply px-2 text-gray-400;
-}
-</style>

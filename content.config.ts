@@ -1,0 +1,52 @@
+/**
+ * Nuxt Content v3 集合定義
+ *
+ * 內容由 Arthub 產生，放在 content/ 底下（例如 content/content/<書名>/<章節>.md），
+ * 同資料夾內的圖片由 nuxt-content-assets 收集並以相同路徑對外提供。
+ *
+ * Arthub 寫出的 front matter 仍是 Content v2 的 `_path`、`_dir`、`_draft`… 欄位，
+ * 由 modules/artia-content 在解析後轉成下面 schema 裡的正式欄位（path、dir、draft…）。
+ */
+import { defineCollection, defineContentConfig, z } from '@nuxt/content'
+
+/** 歷史紀錄（HistoryTimeline 使用） */
+const historyRecord = z.object({
+  name: z.string(),
+  recordTime: z.string(),
+  commit: z.string(),
+})
+
+export default defineContentConfig({
+  collections: {
+    content: defineCollection({
+      type: 'page',
+      source: '**/*.md',
+      schema: z.object({
+        // ---- 由 Arthub 的 `_` 系統欄位轉來 ----
+        /** 所屬目錄（原 `_dir`），同目錄的頁面互為前後頁 */
+        dir: z.string().optional(),
+        /** 草稿（原 `_draft`），草稿不出現在任何清單或頁面 */
+        draft: z.boolean().default(false),
+        /** 片段（原 `_partial`），片段不出現在清單 */
+        partial: z.boolean().default(false),
+        /** Arthub 的唯一識別碼（原 `_id`），頁面 URL 的最後一段 */
+        arthubId: z.string().optional(),
+
+        // ---- Arthub 自訂欄位 ----
+        /** 內容類型：folder（資料夾介紹）、book（書籍介紹）、page（內文頁） */
+        type: z.string().optional(),
+        genre: z.string().optional(),
+        bookCode: z.string().optional(),
+        /** 排序錨點，逐位比較 */
+        sortAnchor: z.array(z.number()).optional(),
+        /** 密碼的 SHA-256 雜湊；空字串或缺少代表不受保護 */
+        passwordHash: z.string().nullable().optional(),
+        passwordHint: z.string().nullable().optional(),
+        modifyTime: z.string().optional(),
+        lastVersion: z.number().optional(),
+        hashTags: z.array(z.string()).optional(),
+        historyRecords: z.array(historyRecord).optional(),
+      }),
+    }),
+  },
+})

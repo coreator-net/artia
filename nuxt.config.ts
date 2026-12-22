@@ -1,11 +1,14 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-export default defineNuxtConfig({
-  compatibilityDate: '2026-01-30',
+import tailwindcss from '@tailwindcss/vite'
 
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-22',
+
+  // nuxt-content-assets 必須排在 @nuxt/content 之前（官方 README 要求）
+  // modules/artia-content 為本地模組，由 Nuxt 自動載入
   modules: [
     'nuxt-content-assets',
     '@nuxt/content',
-    '@nuxtjs/tailwindcss',
     '@nuxtjs/i18n',
     ['nuxt-mail', {
       message: {
@@ -22,24 +25,32 @@ export default defineNuxtConfig({
     }],
   ],
 
-  // 引入自訂 CSS（主題系統）
-  css: [
-    '~/assets/css/main.css',         // Tailwind + 全域樣式
-    '~/assets/css/theme-classic.css', // Classic 主題
-    '~/assets/css/theme-dark.css',    // Dark 主題
-  ],
+  // 主題系統：main.css 匯入 Tailwind 與各主題檔
+  css: ['~/assets/css/main.css'],
+
+  // Tailwind CSS v4 官方 Vite 整合
+  vite: {
+    plugins: [tailwindcss()],
+  },
 
   devtools: { enabled: true },
-  
-  // Content v2 設定
+
+  // Nuxt Content v3 設定（集合定義在 content.config.ts）
   content: {
-    documentDriven: false,
-    highlight: {
-      theme: {
-        default: 'github-light',
-        dark: 'github-dark',
-      }
-    }
+    build: {
+      markdown: {
+        highlight: {
+          theme: {
+            default: 'github-light',
+            dark: 'github-dark',
+          },
+        },
+      },
+    },
+    // 使用 Node.js 內建的 node:sqlite（Node 22.5+），不需要額外安裝原生模組 better-sqlite3
+    experimental: {
+      sqliteConnector: 'native',
+    },
   },
 
   // i18n 多語系設定
@@ -50,7 +61,6 @@ export default defineNuxtConfig({
     ],
     defaultLocale: (process.env.NUXT_PUBLIC_DEFAULT_LOCALE || 'zh-TW') as 'zh-TW' | 'en',
     strategy: 'no_prefix',
-    vueI18n: './i18n.config.ts',
     detectBrowserLanguage: false,
   },
 

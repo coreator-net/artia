@@ -2,13 +2,20 @@
   "name": "artia",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:nuxt": "vitest run --project nuxt",
     "test:coverage": "vitest run --coverage",
     "docker:build": "docker build -t artia .",
     "docker:run": "docker run -p 3000:3000 artia",
@@ -18,19 +25,23 @@
   },
   "dependencies": {
     "@coreator/remark-wysiwyg-breaks": "^1.2.0",
-    "@nuxt/content": "^2.13.0",
-    "@nuxtjs/i18n": "^10.2.1",
-    "nuxt": "^3.17.5",
-    "nuxt-content-assets": "^1.8.0",
-    "nuxt-mail": "^8.0.2"
+    "@nuxt/content": "^3.17.0",
+    "@nuxtjs/i18n": "^10.8.0",
+    "nuxt": "^4.7.1",
+    "nuxt-content-assets": "^3.0.2",
+    "nuxt-mail": "^9.0.0",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "^4.0.0",
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "@tailwindcss/typography": "^0.5.19",
-    "@vitejs/plugin-vue": "^6.0.4",
-    "@vue/test-utils": "^2.4.6",
-    "happy-dom": "^20.6.1",
-    "vitest": "^4.0.18"
+    "@nuxt/test-utils": "^4.5.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4"
   }
 }

@@ -8,7 +8,7 @@ definePageMeta({
 })
 
 const { t: themeT } = useTheme()
-const { isSlotEnabled } = useLayout()
+const { isSlotEnabled } = useArtiaLayout()
 
 // 檢查中央區域是否有配置元件
 // 如果沒有，則使用預設的 hero + featured + recent

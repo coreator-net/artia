@@ -2,7 +2,7 @@
 /**
  * LayoutSlot - 動態佈局插槽元件
  * 
- * 根據 useLayout 的設定動態渲染指定位置的元件
+ * 根據 useArtiaLayout 的設定動態渲染指定位置的元件
  * 支援單一或多個元件（用逗號分隔設定）
  * 支援元件參數（使用 : 分隔）
  * 
@@ -19,7 +19,7 @@ const props = defineProps<{
   position: 'top' | 'left' | 'center' | 'right' | 'bottom'
 }>()
 
-const { getParsedSlotConfigs } = useLayout()
+const { getParsedSlotConfigs } = useArtiaLayout()
 
 // 取得此位置的所有元件設定（包含 props）
 const slotConfigs = computed(() => getParsedSlotConfigs(props.page, props.position))

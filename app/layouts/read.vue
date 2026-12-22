@@ -5,7 +5,7 @@
  * TOP/BOTTOM 全寬，LEFT/RIGHT 三欄佈局
  */
 const { t: themeT } = useTheme()
-const { isSlotEnabled, hasLeftSidebar, hasRightSidebar } = useLayout()
+const { isSlotEnabled, hasLeftSidebar, hasRightSidebar } = useArtiaLayout()
 
 // 計算佈局 class
 const layoutClass = computed(() => {
