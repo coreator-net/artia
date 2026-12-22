@@ -105,14 +105,16 @@ describe('useProtectedContent', () => {
     expect(result).toEqual({ success: true, content: unlockedPage })
   })
 
-  it('API 回 401 時回傳伺服器的錯誤訊息', async () => {
-    fetchMock.mockRejectedValue({ data: { message: 'Invalid password' } })
-    expect(await useProtectedContent().verifyPassword('/a', 'x')).toEqual({ success: false, error: 'Invalid password' })
+  it('API 回 401：原因是密碼錯誤，不帶伺服器的英文訊息', async () => {
+    fetchMock.mockRejectedValue({ statusCode: 401, data: { message: 'Invalid password' } })
+    expect(await useProtectedContent().verifyPassword('/a', 'x')).toEqual({ success: false, reason: 'incorrect' })
   })
 
-  it('錯誤沒有訊息時給預設訊息', async () => {
-    fetchMock.mockRejectedValue(new Error('network'))
-    expect(await useProtectedContent().verifyPassword('/a', 'x')).toEqual({ success: false, error: 'Invalid password' })
+  it('網路錯誤或其他狀態碼：原因是驗證失敗（請重試），不是密碼錯誤', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('network'))
+    expect(await useProtectedContent().verifyPassword('/a', 'x')).toEqual({ success: false, reason: 'failed' })
+    fetchMock.mockRejectedValueOnce({ statusCode: 500 })
+    expect(await useProtectedContent().verifyPassword('/a', 'x')).toEqual({ success: false, reason: 'failed' })
   })
 })
 
@@ -140,16 +142,56 @@ describe('PasswordPrompt', () => {
     expect(wrapper.emitted('authenticated')).toEqual([[unlockedPage]])
   })
 
-  it('密碼錯誤：顯示錯誤，不往上送', async () => {
-    fetchMock.mockRejectedValue({ data: { message: 'Invalid password' } })
+  it('密碼錯誤：顯示翻譯過的錯誤（不是伺服器的英文），不往上送', async () => {
+    fetchMock.mockRejectedValue({ statusCode: 401, data: { message: 'Invalid password' } })
     const wrapper = await mountSuspended(PasswordPrompt)
 
     await wrapper.find('input[type="password"]').setValue('wrong')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Invalid password')
+    const alert = wrapper.find('[role="alert"]')
+    expect(alert.text()).toBe('密碼錯誤')
+    expect(wrapper.text()).not.toContain('Invalid password')
+    // 錯誤訊息掛在密碼框上，螢幕閱讀器讀得到
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe(alert.attributes('id'))
     expect(wrapper.emitted('authenticated')).toBeUndefined()
+  })
+
+  it('伺服器錯誤：顯示「驗證失敗，請重試」', async () => {
+    fetchMock.mockRejectedValue({ statusCode: 500 })
+    const wrapper = await mountSuspended(PasswordPrompt)
+
+    await wrapper.find('input[type="password"]').setValue('pw')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').text()).toBe('驗證失敗，請重試')
+  })
+
+  it('密碼框有對應的 label；有提示時顯示密碼提示，沒有就不顯示', async () => {
+    const withHint = await mountSuspended(PasswordPrompt, { props: { hint: '生日' } })
+    const input = withHint.find('input[type="password"]')
+    expect(withHint.find(`label[for="${input.attributes('id')}"]`).text()).toBe('密碼')
+    expect(withHint.find('[data-testid="password-hint"]').text()).toBe('密碼提示：生日')
+
+    const withoutHint = await mountSuspended(PasswordPrompt, { props: { hint: null } })
+    expect(withoutHint.find('[data-testid="password-hint"]').exists()).toBe(false)
+  })
+
+  it('送出中按鈕顯示「驗證中...」並停用', async () => {
+    let resolve!: (v: unknown) => void
+    fetchMock.mockReturnValue(new Promise(r => { resolve = r }))
+    const wrapper = await mountSuspended(PasswordPrompt)
+
+    await wrapper.find('input[type="password"]').setValue('pw')
+    expect(wrapper.find('button').text()).toBe('解鎖')
+    await wrapper.find('form').trigger('submit')
+
+    expect(wrapper.find('button').text()).toBe('驗證中...')
+    expect(wrapper.find('button').attributes('disabled')).toBeDefined()
+    resolve(unlockedPage)
+    await flushPromises()
   })
 })
 
@@ -213,6 +255,26 @@ describe('頁面主體（LayoutPageContent）', () => {
     // ContentRenderer 換上新內文要等它非同步解析完
     await vi.waitFor(() => expect(page.text()).toContain('秘密內文'))
     expect(toc.find('nav a').text()).toBe('秘密標題')
+  })
+
+  it('受保護頁面把作者設的密碼提示交給密碼框', async () => {
+    fetchMock.mockResolvedValueOnce({ ...lockedPage, passwordHint: '生日' })
+    queryCollectionMock.mockReturnValue(siblingsBuilder([]))
+
+    const page = await mountSuspended(PageContent)
+
+    expect(page.findComponent(PasswordPrompt).props('hint')).toBe('生日')
+    expect(page.text()).toContain('密碼提示：生日')
+  })
+
+  it('內容 API 失敗：顯示翻譯過的錯誤，不顯示伺服器的英文訊息', async () => {
+    fetchMock.mockRejectedValueOnce(Object.assign(new Error('[GET] "/api/content/x": 500 Internal Server Error'), { statusCode: 500 }))
+    queryCollectionMock.mockReturnValue(siblingsBuilder([]))
+
+    const page = await mountSuspended(PageContent)
+
+    expect(page.find('[role="alert"]').text()).toBe('內容載入失敗，請稍後再試。')
+    expect(page.text()).not.toContain('Internal Server Error')
   })
 
   it('不受保護的頁面直接顯示內文與前後頁導覽', async () => {

@@ -3,6 +3,8 @@
  * 聯絡我們頁面
  * 提供訪客聯繫網站管理者的表單
  */
+import { contactErrorMessageKey } from '~/utils/contactError'
+
 const { t: themeT } = useTheme()
 const { t } = useI18n()
 
@@ -96,12 +98,13 @@ const handleSubmit = async () => {
       form.subject = ''
       form.message = ''
     } else {
+      // 不顯示伺服器的英文錯誤字串，依錯誤碼挑翻譯
       submitStatus.value = 'error'
-      errorMessage.value = (response as { error?: string }).error || t('contact.error')
+      errorMessage.value = t(contactErrorMessageKey(response))
     }
   } catch (error) {
     submitStatus.value = 'error'
-    errorMessage.value = t('contact.error')
+    errorMessage.value = t(contactErrorMessageKey(error))
   } finally {
     isSubmitting.value = false
   }
@@ -134,7 +137,7 @@ useSeoMeta({
       <!-- 表單 -->
       <form v-else :class="themeT('contact-form')" @submit.prevent="handleSubmit">
         <!-- 錯誤訊息 -->
-        <div v-if="submitStatus === 'error'" :class="themeT('contact-error')">
+        <div v-if="submitStatus === 'error'" role="alert" :class="themeT('contact-error')">
           {{ errorMessage }}
         </div>
         

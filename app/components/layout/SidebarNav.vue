@@ -13,10 +13,10 @@
           @toggle="toggleFolder"
         />
       </ul>
-      <!-- 調試信息 -->
-      <div v-if="sortedNavigation.length === 0" style="padding: 1rem; color: #999;">
-        {{ t('sidebar.loading') }} (navigation: {{ navigation ? 'exists' : 'null' }}, length: {{ navigation?.length || 0 }})
-      </div>
+      <!-- 沒有任何內容時的空狀態 -->
+      <p v-if="sortedNavigation.length === 0" :class="themeT('sidebar-toc-empty')">
+        {{ t('sidebar.empty') }}
+      </p>
     </nav>
   </aside>
 </template>

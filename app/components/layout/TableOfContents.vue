@@ -4,6 +4,7 @@
  * 顯示當前頁面的目錄結構
  */
 const { t: themeT } = useTheme()
+const { t } = useI18n()
 // 與頁面主體共用同一份內容；受保護的頁面解鎖前 body 為 null，目錄就是空的
 const { data: page } = await useContentPage()
 const toc = computed(() => page.value?.body?.toc?.links ?? [])
@@ -23,7 +24,7 @@ const scrollToHeading = (id: string) => {
 
 <template>
   <aside :class="themeT('sidebar-toc')">
-    <h3 :class="themeT('sidebar-toc-title')">目錄</h3>
+    <h3 :class="themeT('sidebar-toc-title')">{{ t('toc.title') }}</h3>
     <nav v-if="toc && toc.length > 0">
       <ul :class="themeT('sidebar-toc-list')">
         <li 
@@ -58,7 +59,7 @@ const scrollToHeading = (id: string) => {
       </ul>
     </nav>
     <p v-else :class="themeT('sidebar-toc-empty')">
-      此頁面沒有目錄
+      {{ t('toc.empty') }}
     </p>
   </aside>
 </template>

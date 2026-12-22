@@ -7,8 +7,8 @@ import type { ContentCollectionItem } from '@nuxt/content'
 import type { ContentPageResponse } from '#shared/types/content'
 import { sortContentItems } from '~/utils/contentSort'
 
-const contentPath = useContentPath()
 const { t: themeT } = useTheme()
+const { t } = useI18n()
 
 // 頁面內容：與目錄（TOC）共用同一份資料
 const { data: page, error } = await useContentPage()
@@ -52,16 +52,18 @@ const isPageContent = computed(() => {
 
 <template>
   <article :class="themeT('page-article')">
-    <section v-if="error">
-      <p>Error: {{ error.message }}</p>
+    <!-- 伺服器的錯誤訊息是給開發者看的英文，讀者只看到翻譯過的說明 -->
+    <section v-if="error" role="alert">
+      <p>{{ t('page.error') }}</p>
     </section>
     <section v-else-if="!page">
-      <p>Loading or not found: {{ contentPath }}</p>
+      <p>{{ t('page.notFound') }}</p>
     </section>
     <section v-else>
       <!-- 顯示密碼提示 -->
-      <LayoutPageContentPasswordPrompt 
+      <LayoutPageContentPasswordPrompt
         v-if="showPasswordPrompt"
+        :hint="page.passwordHint"
         @authenticated="handleAuthenticated"
       />
       
@@ -72,7 +74,7 @@ const isPageContent = computed(() => {
         :class="[themeT('content-renderer'), 'prose prose-lg max-w-none']"
       >
         <template #empty>
-          <p>No content available</p>
+          <p>{{ t('page.empty') }}</p>
         </template>
       </ContentRenderer>
       

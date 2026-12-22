@@ -12,16 +12,18 @@
     "title": "內容清單",
     "loading": "載入中或無資料",
     "viewIntro": "查看介紹",
-    "bookMenu": "章節目錄"
+    "bookMenu": "章節目錄",
+    "empty": "目前沒有內容"
   },
   "page": {
     "loading": "載入中...",
     "notFound": "找不到頁面",
-    "error": "錯誤",
+    "error": "內容載入失敗，請稍後再試。",
     "prev": "上一頁",
     "next": "下一頁",
     "pageNumber": "頁",
-    "of": "共"
+    "of": "共",
+    "empty": "此頁面沒有內容"
   },
   "content": {
     "clickForMore": "點擊查看更多內容...",
@@ -48,8 +50,15 @@
   "password": {
     "prompt": "此內容需要密碼",
     "placeholder": "請輸入密碼",
-    "submit": "確認",
-    "incorrect": "密碼錯誤"
+    "submit": "解鎖",
+    "incorrect": "密碼錯誤",
+    "title": "此內容受密碼保護",
+    "hint": "請輸入密碼以查看完整內容",
+    "hintLabel": "密碼提示：{hint}",
+    "label": "密碼",
+    "verifying": "驗證中...",
+    "required": "請輸入密碼",
+    "failed": "驗證失敗，請重試"
   },
   "history": {
     "title": "歷史記錄",
@@ -85,6 +94,19 @@
       "emailInvalid": "請輸入有效的電子郵件",
       "subjectRequired": "請輸入主旨",
       "messageRequired": "請輸入訊息內容"
+    },
+    "errors": {
+      "unavailable": "聯絡表單目前沒有開放，請稍後再試。",
+      "invalidForm": "表單內容有誤，請檢查後再送出。",
+      "rateLimited": "送出太頻繁了，請稍後再試。",
+      "sendFailed": "郵件寄送失敗，請稍後再試。"
     }
+  },
+  "toc": {
+    "title": "目錄",
+    "empty": "此頁面沒有目錄"
+  },
+  "footer": {
+    "about": "關於"
   }
 }

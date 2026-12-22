@@ -130,6 +130,17 @@ describe('TheFooter', () => {
     expect(wrapper.text()).toContain('創作者的平台')
     expect(wrapper.text()).toContain('© 2026 Artia')
   })
+
+  it('連結都有真的目的地（關於、聯絡我們），沒有 href="#" 的死連結', async () => {
+    const wrapper = await mountSuspended(TheFooter)
+    const links = wrapper.findAll('ul a')
+    expect(links.map(a => [a.text(), a.attributes('href')])).toEqual([
+      ['關於', '/about'],
+      ['聯絡我們', '/contact'],
+    ])
+    expect(wrapper.find('a[href="#"]').exists()).toBe(false)
+    expect(wrapper.find('h4').text()).toBe('關於')
+  })
 })
 
 describe('看起來像數字的設定值（環境變數時代會被 destr 轉成數字、SSR 500）', () => {

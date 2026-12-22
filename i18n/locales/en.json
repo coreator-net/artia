@@ -12,16 +12,18 @@
     "title": "Content List",
     "loading": "Loading or No Data",
     "viewIntro": "View Introduction",
-    "bookMenu": "Chapters"
+    "bookMenu": "Chapters",
+    "empty": "No content yet"
   },
   "page": {
     "loading": "Loading...",
     "notFound": "Page Not Found",
-    "error": "Error",
+    "error": "Failed to load this content. Please try again later.",
     "prev": "Previous",
     "next": "Next",
     "pageNumber": "Page",
-    "of": "of"
+    "of": "of",
+    "empty": "This page has no content"
   },
   "content": {
     "clickForMore": "Click to view more content...",
@@ -48,8 +50,15 @@
   "password": {
     "prompt": "This content requires a password",
     "placeholder": "Enter password",
-    "submit": "Submit",
-    "incorrect": "Incorrect password"
+    "submit": "Unlock",
+    "incorrect": "Incorrect password",
+    "title": "This content is password protected",
+    "hint": "Enter the password to read the full content",
+    "hintLabel": "Password hint: {hint}",
+    "label": "Password",
+    "verifying": "Verifying...",
+    "required": "Please enter the password",
+    "failed": "Verification failed. Please try again."
   },
   "history": {
     "title": "History",
@@ -85,6 +94,19 @@
       "emailInvalid": "Please enter a valid email",
       "subjectRequired": "Please enter a subject",
       "messageRequired": "Please enter your message"
+    },
+    "errors": {
+      "unavailable": "The contact form is currently unavailable. Please try again later.",
+      "invalidForm": "Some fields are invalid. Please check and try again.",
+      "rateLimited": "Too many messages. Please try again later.",
+      "sendFailed": "Failed to send the email. Please try again later."
     }
+  },
+  "toc": {
+    "title": "Contents",
+    "empty": "This page has no table of contents"
+  },
+  "footer": {
+    "about": "About"
   }
 }
