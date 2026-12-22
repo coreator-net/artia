@@ -110,7 +110,7 @@ describe('SidebarBookMenuItem', () => {
 })
 
 describe('前後頁導覽', () => {
-  const siblings = Array.from({ length: 6 }, (_, i) => ({ path: `/content/書/${i + 1}`, title: `第${i + 1}章` }))
+  const siblings = Array.from({ length: 6 }, (_, i) => ({ path: `/content/書/${i + 1}`, displayTitle: `第${i + 1}章` }))
 
   it('第一頁：沒有上一頁，有下一頁', async () => {
     const wrapper = await mountSuspended(PageNavigation, { props: { siblings, currentPath: '/content/書/1' } })

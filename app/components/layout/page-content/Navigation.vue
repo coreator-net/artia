@@ -7,10 +7,9 @@
 import { startsInHorizontalScroller, swipeDirection, type SwipePoint } from '~/utils/swipe'
 
 interface ContentPage {
-  path?: string
-  title?: string
-  type?: string
-  sortAnchor?: number[]
+  path: string
+  /** 顯示標題（續頁是「上一章 (2)」），見 buildChapterDisplayList */
+  displayTitle: string
 }
 
 interface Props {
@@ -134,7 +133,7 @@ const displayPageNumbers = computed(() => {
       :to="prevPage.path"
       :class="themeT('page-pagination-prev')"
     >
-      <span aria-hidden="true">←</span> {{ prevPage.title || t('page.prev') }}
+      <span aria-hidden="true">←</span> {{ prevPage.displayTitle || t('page.prev') }}
     </NuxtLinkLocale>
     <span v-else></span>
     
@@ -152,7 +151,7 @@ const displayPageNumbers = computed(() => {
             currentIndex === pageItem.index ? themeT('page-number-active') : ''
           ]"
           :aria-current="currentIndex === pageItem.index ? 'page' : undefined"
-          :aria-label="t('page.goTo', { page: pageItem.index + 1, title: siblings[pageItem.index]?.title || '' })"
+          :aria-label="t('page.goTo', { page: pageItem.index + 1, title: siblings[pageItem.index]?.displayTitle || '' })"
         >
           {{ pageItem.index + 1 }}
         </NuxtLinkLocale>
@@ -164,7 +163,7 @@ const displayPageNumbers = computed(() => {
       :to="nextPage.path"
       :class="themeT('page-pagination-next')"
     >
-      {{ nextPage.title || t('page.next') }} <span aria-hidden="true">→</span>
+      {{ nextPage.displayTitle || t('page.next') }} <span aria-hidden="true">→</span>
     </NuxtLinkLocale>
     <span v-else></span>
   </nav>

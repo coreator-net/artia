@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ParsedContent } from '../../modules/artia-content/transform'
 import {
   applyArthubFrontMatter,
+  applyArthubTitle,
   EMPTY_BODY,
   isProtectedFrontMatter,
   normalizeContentPath,
@@ -64,6 +65,31 @@ describe('applyArthubFrontMatter', () => {
   it('沒有 meta 也不會出錯，回傳同一個物件', () => {
     const input = { path: '/a' }
     expect(applyArthubFrontMatter(input)).toBe(input)
+  })
+})
+
+describe('applyArthubTitle', () => {
+  // Content v3 在 title 是空字串時，會拿內文第一個 h1 或檔名（「1. 第一章_1」→「第一章1」）補上標題
+  const parsed = (title: string): ParsedContent => ({ title })
+
+  it('Arthub 寫的空標題保持空的（續頁），不採用 Content v3 由檔名補上的標題', () => {
+    const content = applyArthubTitle(parsed('第一章1'), '---\ntitle: ""\ndescription: 續頁\n---\n\n續頁的內文。\n')
+    expect(content.title).toBe('')
+  })
+
+  it('Arthub 寫的標題為準，不採用內文第一個 h1', () => {
+    const content = applyArthubTitle(parsed('內文標題'), '---\ntitle: "第一章"\n---\n\n# 內文標題\n')
+    expect(content.title).toBe('第一章')
+  })
+
+  it('front matter 沒寫 title（不是 Arthub 產生的檔）時維持 Content v3 的結果', () => {
+    expect(applyArthubTitle(parsed('README'), '---\ndescription: x\n---\n內文\n').title).toBe('README')
+    expect(applyArthubTitle(parsed('README'), '沒有 front matter\n').title).toBe('README')
+  })
+
+  it('回傳同一個物件', () => {
+    const input = parsed('A')
+    expect(applyArthubTitle(input, '---\ntitle: B\n---\n')).toBe(input)
   })
 })
 

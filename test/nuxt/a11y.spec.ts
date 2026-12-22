@@ -116,7 +116,7 @@ describe('章節目錄的資料夾（SidebarBookMenuItem）', () => {
 })
 
 describe('前後頁導覽（Navigation）', () => {
-  const siblings = Array.from({ length: 6 }, (_, i) => ({ path: `/c/${i + 1}`, title: `第${i + 1}章` }))
+  const siblings = Array.from({ length: 6 }, (_, i) => ({ path: `/c/${i + 1}`, displayTitle: `第${i + 1}章` }))
 
   it('只有目前的頁碼有 aria-current="page"；省略號與箭頭不唸出來', async () => {
     const wrapper = await mountSuspended(Navigation, { props: { siblings, currentPath: '/c/3' } })

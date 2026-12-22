@@ -6,6 +6,7 @@
 import type { ContentCollectionItem } from '@nuxt/content'
 import type { ContentPageResponse } from '#shared/types/content'
 import { sortContentItems } from '~/utils/contentSort'
+import { buildChapterDisplayList, siblingScope } from '~/utils/contentTree'
 import { contentLanguage, contentPageDescription, contentPageTitle } from '~/utils/contentSeo'
 
 const { t: themeT } = useTheme()
@@ -32,11 +33,7 @@ useSeoMeta({
 const articleLang = computed(() => contentLanguage(locales.value, site.site.locale))
 
 // 同一本書（bookCode）或同一資料夾（dir）的頁面，用於排序與前後頁導覽
-const siblingFilter = computed(() => {
-  if (page.value?.bookCode) return { field: 'bookCode', value: page.value.bookCode } as const
-  if (page.value?.dir) return { field: 'dir', value: page.value.dir } as const
-  return null
-})
+const siblingFilter = computed(() => siblingScope(page.value))
 
 type SiblingItem = Pick<ContentCollectionItem, 'path' | 'title' | 'type' | 'sortAnchor'>
 
@@ -53,7 +50,8 @@ const { data: siblingList } = await useAsyncData(
   { default: (): SiblingItem[] => [] },
 )
 
-const siblings = computed(() => sortContentItems(siblingList.value, { filterPages: true }))
+// 依閱讀順序排好，續頁（Arthub 的空標題）顯示成「上一章 (2)」
+const siblings = computed(() => buildChapterDisplayList(sortContentItems(siblingList.value, { filterPages: true })))
 
 // 密碼驗證成功：直接換掉共用的頁面資料，目錄（TOC）也會跟著拿到內文
 const showPasswordPrompt = computed(() => Boolean(page.value?._passwordRequired))

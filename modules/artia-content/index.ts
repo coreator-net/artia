@@ -3,7 +3,7 @@
  *
  * - content:file:beforeParse  以 remark-wysiwyg-breaks 前處理換行
  *   （Content v2 時代是 Nitro 執行期 hook；v3 在建置期解析，所以改成 Nuxt 模組 hook）
- * - content:file:afterParse   把 Arthub 的 `_path`、`_dir`… 轉成 v3 的正式欄位；
+ * - content:file:afterParse   把 Arthub 的 `_path`、`_dir`… 轉成 v3 的正式欄位、標題以 Arthub 寫的為準；
  *   封存受保護頁與草稿（內文不進公開的內容資料庫，見 transform.ts 的 sealContent）；
  *   把內文裡的相對資產網址改寫成公開網址（見 assets.ts）
  * - 建置期掃描內容目錄（library.ts）：公開頁用到的資產複製成 Nitro 的公開資產；
@@ -19,7 +19,7 @@ import { createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { assetPublicUrl, contentRelativePath, rewriteAssetUrls } from './assets'
 import { scanContentLibrary } from './library'
 import { parseWithMdc } from './markdown'
-import { applyArthubFrontMatter, preprocessMarkdownFile, sealContent } from './transform'
+import { applyArthubFrontMatter, applyArthubTitle, preprocessMarkdownFile, sealContent } from './transform'
 import { parseContentPasswordHash } from '../../server/utils/contentPassword'
 import { PROTECTED_CONTENT_STORE } from '../../server/utils/protectedContentStore'
 
@@ -92,6 +92,7 @@ export default defineNuxtModule({
 
     nuxt.hook('content:file:afterParse', ({ file, content }) => {
       applyArthubFrontMatter(content)
+      if (file.id.endsWith('.md')) applyArthubTitle(content, file.body)
       sealContent(content)
       const docDir = file.path ? contentRelativePath(contentDir, nodePath.dirname(file.path)) : null
       if (docDir !== null) {

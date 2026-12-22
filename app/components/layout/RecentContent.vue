@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ContentCollectionItem } from '@nuxt/content'
+import { chapterDisplayTitles } from '~/utils/contentTree'
 
 /**
  * LayoutRecentContent - 最新內容區塊
@@ -14,6 +15,7 @@ const searchInputId = useId()
 const searchQuery = ref('')
 const isSearching = ref(false)
 type RecentItem = Pick<ContentCollectionItem, 'path' | 'title' | 'description' | 'modifyTime' | 'type'>
+type RecentPage = RecentItem & Pick<ContentCollectionItem, 'bookCode' | 'dir' | 'sortAnchor'>
 const searchResults = ref<RecentItem[]>([])
 
 // ========== 排序相關 ==========
@@ -88,10 +90,14 @@ const { data: allPages } = await useAsyncData(
   'recent-pages',
   () => queryPublishedContent()
     .where('type', '=', 'page')
-    .select('path', 'title', 'description', 'modifyTime', 'type')
+    .select('path', 'title', 'description', 'modifyTime', 'type', 'bookCode', 'dir', 'sortAnchor')
     .all(),
-  { default: (): RecentItem[] => [] },
+  { default: (): RecentPage[] => [] },
 )
+
+// 顯示標題：續頁（Arthub 的空標題）顯示成「上一章 (2)」，與書籍目錄一致
+const displayTitles = computed(() => chapterDisplayTitles(allPages.value))
+const displayTitle = (item: RecentItem) => displayTitles.value.get(item.path) ?? item.title
 
 // 排序後的所有內容
 const sortedAllPages = computed(() => {
@@ -222,7 +228,7 @@ watch(searchQuery, () => {
       <li v-for="(page, index) in displayPages" :key="page.path" :data-index="index">
         <NuxtLinkLocale :to="page.path" :class="themeT('recent-item')">
           <div :class="themeT('recent-item-header')">
-            <h3 :class="themeT('recent-item-title')">{{ page.title }}</h3>
+            <h3 :class="themeT('recent-item-title')">{{ displayTitle(page) }}</h3>
             <time :class="themeT('recent-item-time')">{{ 
               page.modifyTime 
                 ? new Date(page.modifyTime).toLocaleDateString(locale === 'zh-TW' ? 'zh-TW' : 'en-US')

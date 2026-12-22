@@ -16,9 +16,11 @@
  * 內文資產網址的改寫在 assets.ts。
  */
 import { preprocessMarkdown } from '@coreator/remark-wysiwyg-breaks'
+import { parseFrontMatter } from 'remark-mdc'
 
 export interface ParsedContent {
   path?: string
+  title?: string
   dir?: string
   draft?: boolean
   partial?: boolean
@@ -69,6 +71,24 @@ export function applyArthubFrontMatter<T extends ParsedContent>(content: T): T {
     delete meta[key]
   }
 
+  return content
+}
+
+/**
+ * 標題以 Arthub 寫在 front matter 的 title 為準（同 `_path` 取代由檔名推導出的 path）。
+ *
+ * Arthub 用空標題（`title: ""`）表示「上一章的續頁」，畫面上要顯示成「上一章 (2)」。
+ * Content v3 解析時把空標題當成沒寫，改用內文第一個 h1 或檔名補上
+ * （`1. 第一章_1.md` → 「第一章1」），續頁的資訊就不見了；這裡讓 Arthub 的值回到 title。
+ * front matter 沒有 title（不是 Arthub 產生的檔）時維持 Content v3 的結果。
+ *
+ * @param markdown 原始 Markdown（含 front matter），即 afterParse 時的 file.body
+ */
+export function applyArthubTitle<T extends ParsedContent>(content: T, markdown: string): T {
+  const { data } = parseFrontMatter(markdown)
+  if (typeof data.title === 'string') {
+    content.title = data.title.trim()
+  }
   return content
 }
 

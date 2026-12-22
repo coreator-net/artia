@@ -79,17 +79,24 @@ export function findFirstPagePath(navigation: ArtiaNavItem[], bookPath: string):
   return first?.path || bookPath
 }
 
-export interface ChapterDisplayItem extends ArtiaNavItem {
+export type ChapterDisplayItem<T extends ChapterSource = ArtiaNavItem> = T & {
   displayTitle: string
   isSubPage: boolean
+}
+
+/** 計算顯示標題需要的欄位；title 是 Arthub 寫的標題，空字串代表上一章的續頁 */
+export interface ChapterSource {
+  path: string
+  title?: string
 }
 
 /**
  * 為章節計算顯示標題：沒有標題的頁面視為上一章的續頁，
  * 顯示成「上一章標題 (2)」「(3)」…；最前面就沒有標題時顯示「(n)」。
+ * chapters 要先依閱讀順序排好。
  */
-export function buildChapterDisplayList(chapters: ArtiaNavItem[]): ChapterDisplayItem[] {
-  const result: ChapterDisplayItem[] = []
+export function buildChapterDisplayList<T extends ChapterSource>(chapters: T[]): ChapterDisplayItem<T>[] {
+  const result: ChapterDisplayItem<T>[] = []
   let lastTitle = ''
   let subPageCount = 0
 
@@ -106,4 +113,52 @@ export function buildChapterDisplayList(chapters: ArtiaNavItem[]): ChapterDispla
   }
 
   return result
+}
+
+/** 前後頁的範圍：同一本書（bookCode）；不屬於書的頁面以所在資料夾（dir）為範圍 */
+export interface SiblingScope {
+  field: 'bookCode' | 'dir'
+  value: string
+}
+
+export function siblingScope(item: { bookCode?: string; dir?: string } | null | undefined): SiblingScope | null {
+  if (item?.bookCode) return { field: 'bookCode', value: item.bookCode }
+  if (item?.dir) return { field: 'dir', value: item.dir }
+  return null
+}
+
+/** 跨書的頁面清單（例如最新內容）算顯示標題需要的欄位 */
+export interface ScopedChapterSource extends ChapterSource {
+  type?: string
+  sortAnchor?: number[]
+  bookCode?: string
+  dir?: string
+}
+
+/**
+ * 跨書的頁面清單 → 每頁的顯示標題（路徑 → 顯示標題）。
+ * 依前後頁範圍分組、各組照閱讀順序排好，再交給 buildChapterDisplayList，
+ * 結果與書籍目錄、上一頁／下一頁一致。沒有範圍的頁面維持自己的標題。
+ */
+export function chapterDisplayTitles(pages: ScopedChapterSource[]): Map<string, string> {
+  const groups = new Map<string, ScopedChapterSource[]>()
+  const titles = new Map<string, string>()
+
+  for (const page of pages) {
+    const scope = siblingScope(page)
+    if (!scope) {
+      titles.set(page.path, page.title ?? '')
+      continue
+    }
+    const key = `${scope.field}:${scope.value}`
+    groups.set(key, [...(groups.get(key) ?? []), page])
+  }
+
+  for (const group of groups.values()) {
+    for (const item of buildChapterDisplayList(sortContentItems(group, { filterPages: true }))) {
+      titles.set(item.path, item.displayTitle)
+    }
+  }
+
+  return titles
 }

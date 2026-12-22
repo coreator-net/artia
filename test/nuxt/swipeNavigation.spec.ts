@@ -10,9 +10,9 @@ import Navigation from '~/components/layout/page-content/Navigation.vue'
 let pushMock: ReturnType<typeof vi.fn>
 
 const siblings = [
-  { path: '/content/書/第一章', title: '第一章' },
-  { path: '/content/書/第二章', title: '第二章' },
-  { path: '/content/書/第三章', title: '第三章' },
+  { path: '/content/書/第一章', displayTitle: '第一章' },
+  { path: '/content/書/第二章', displayTitle: '第二章' },
+  { path: '/content/書/第三章', displayTitle: '第三章' },
 ]
 
 let area: HTMLElement
