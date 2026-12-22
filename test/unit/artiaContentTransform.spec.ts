@@ -5,9 +5,12 @@ import { describe, expect, it } from 'vitest'
 import type { ParsedContent } from '../../modules/artia-content/transform'
 import {
   applyArthubFrontMatter,
-  decodeRelativeAssetUrls,
+  EMPTY_BODY,
+  isProtectedFrontMatter,
   normalizeContentPath,
+  plaintextPasswordProblem,
   preprocessMarkdownFile,
+  sealContent,
 } from '../../modules/artia-content/transform'
 
 describe('normalizeContentPath', () => {
@@ -80,60 +83,102 @@ describe('preprocessMarkdownFile', () => {
   })
 })
 
-describe('decodeRelativeAssetUrls', () => {
-  it('minimark：把編碼過的相對圖片網址解碼回原字，讓 nuxt-content-assets 比對得到中文檔名', () => {
-    const body = {
-      type: 'minimark',
-      value: [['p', {}, ['img', { alt: '圖', src: './%E7%AC%A6%E5%A5%91%E5%B8%AB.png' }]]],
+describe('isProtectedFrontMatter', () => {
+  it('passwordHash 有值才算受保護；空字串、空白、null、沒有都不算', () => {
+    expect(isProtectedFrontMatter({ passwordHash: '$scrypt$...' })).toBe(true)
+    for (const passwordHash of ['', '   ', null, undefined]) {
+      expect(isProtectedFrontMatter({ passwordHash })).toBe(false)
     }
-    decodeRelativeAssetUrls(body)
-    expect(body.value[0]![2]).toEqual(['img', { alt: '圖', src: './符契師.png' }])
+    expect(isProtectedFrontMatter({})).toBe(false)
+  })
+})
+
+describe('plaintextPasswordProblem', () => {
+  it('有明文 password 欄位時回傳說明（指出檔案、要改寫 passwordHash），否則 null', () => {
+    expect(plaintextPasswordProblem({ password: 'x' }, 'content/a.md')).toMatch(/content\/a\.md.*passwordHash/)
+    expect(plaintextPasswordProblem({ password: '' }, 'a.md')).not.toBeNull()
+    expect(plaintextPasswordProblem({ passwordHash: 'x' }, 'a.md')).toBeNull()
+  })
+})
+
+describe('sealContent', () => {
+  const secretBody = { type: 'minimark', value: [['p', {}, '秘密內文']], toc: { title: '', searchDepth: 2, depth: 2, links: [{ id: 'x', depth: 2, text: '秘密標題' }] } }
+
+  const parsed = (overrides: Partial<ParsedContent> = {}, meta: Record<string, unknown> = {}): ParsedContent => ({
+    id: 'content/content/書/1.md',
+    stem: 'content/書/1',
+    path: '/content/書/1',
+    title: '第一章',
+    type: 'page',
+    bookCode: 'book',
+    dir: '/content/書',
+    sortAnchor: [1],
+    passwordHint: '提示',
+    historyRecords: [{ name: '梗', recordTime: '2026-01-01', commit: '秘密伏筆' }],
+    hashTags: ['秘密標籤'],
+    description: '摘要',
+    seo: { title: '第一章', description: '摘要' },
+    body: structuredClone(secretBody),
+    draft: false,
+    meta: { excerpt: { type: 'minimark', value: [['p', {}, '秘密']] }, ...meta },
+    ...overrides,
   })
 
-  it('hast：巢狀節點的 src、href、poster 都處理', () => {
-    const body = {
-      type: 'root',
-      children: [{
-        type: 'element',
-        tag: 'p',
-        props: {},
-        children: [
-          { type: 'element', tag: 'a', props: { href: '%E9%99%84%E4%BB%B6.pdf' }, children: [] },
-          { type: 'element', tag: 'video', props: { poster: 'media/%E5%B0%81%E9%9D%A2.jpg', src: 'a%20b.mp4' }, children: [] },
-        ],
-      }],
-    }
-    decodeRelativeAssetUrls(body)
-    const [link, video] = body.children[0]!.children
-    expect(link!.props).toEqual({ href: '附件.pdf' })
-    expect(video!.props).toEqual({ poster: 'media/封面.jpg', src: 'a b.mp4' })
-  })
-
-  it('絕對路徑、外部網址、錨點不動（那些不是 nuxt-content-assets 要改寫的對象）', () => {
-    const props = {
-      a: { href: 'https://example.com/%E4%B8%AD' },
-      b: { src: '/content/%E4%B8%AD.png' },
-      c: { href: '#%E4%B8%AD' },
-      d: { href: 'mailto:a%40b.c' },
-    }
-    const body = { type: 'minimark', value: Object.values(props).map(p => ['a', p]) }
-    decodeRelativeAssetUrls(body)
-    expect(props).toEqual({
-      a: { href: 'https://example.com/%E4%B8%AD' },
-      b: { src: '/content/%E4%B8%AD.png' },
-      c: { href: '#%E4%B8%AD' },
-      d: { href: 'mailto:a%40b.c' },
+  it('受保護（雜湊在 meta，因為 schema 沒有這個欄位）：只留白名單欄位，內文換成空的，標記 protected', () => {
+    const content = sealContent(parsed({}, { passwordHash: '$scrypt$...' }))
+    expect(content).toEqual({
+      id: 'content/content/書/1.md',
+      stem: 'content/書/1',
+      path: '/content/書/1',
+      title: '第一章',
+      type: 'page',
+      bookCode: 'book',
+      dir: '/content/書',
+      sortAnchor: [1],
+      passwordHint: '提示',
+      draft: false,
+      protected: true,
+      meta: {},
+      body: EMPTY_BODY,
+      description: '',
+      seo: { title: '第一章', description: '' },
     })
+    expect(JSON.stringify(content)).not.toContain('秘密')
+    expect(JSON.stringify(content)).not.toContain('$scrypt$')
   })
 
-  it('不合法的編碼維持原樣，不丟例外；其他屬性不動', () => {
-    const body = { type: 'minimark', value: [['img', { src: './100%.png', alt: '%E4%B8%AD' }]] }
-    decodeRelativeAssetUrls(body)
-    expect(body.value[0]).toEqual(['img', { src: './100%.png', alt: '%E4%B8%AD' }])
+  it('雜湊寫在頂層時一樣處理', () => {
+    const content = sealContent(parsed({ passwordHash: '$scrypt$...' }))
+    expect(content.protected).toBe(true)
+    expect(content).not.toHaveProperty('passwordHash')
+    expect(content.body).toEqual(EMPTY_BODY)
   })
 
-  it('沒有 body 時什麼都不做', () => {
-    expect(() => decodeRelativeAssetUrls(undefined)).not.toThrow()
-    expect(() => decodeRelativeAssetUrls(null)).not.toThrow()
+  it('草稿：一樣只留白名單欄位，但不是受保護', () => {
+    const content = sealContent(parsed({ draft: true }))
+    expect(content.protected).toBeUndefined()
+    expect(content.body).toEqual(EMPTY_BODY)
+    expect(content.description).toBe('')
+    expect(JSON.stringify(content)).not.toContain('秘密')
+  })
+
+  it('公開頁：內文、摘要、歷史紀錄原封不動；空的 passwordHash 拿掉', () => {
+    const content = sealContent(parsed({}, { passwordHash: '' }))
+    expect(content.protected).toBeUndefined()
+    expect(content.body).toEqual(secretBody)
+    expect(content.description).toBe('摘要')
+    expect(content.historyRecords).toHaveLength(1)
+    expect(content.meta).not.toHaveProperty('passwordHash')
+  })
+
+  it('明文 password 不會進資料庫', () => {
+    expect(sealContent(parsed({}, { password: 'hunter2' })).meta).not.toHaveProperty('password')
+  })
+
+  it('每次都是新的空內文物件（不共用、不會被改到常數）', () => {
+    const a = sealContent(parsed({ draft: true }))
+    const b = sealContent(parsed({ draft: true }))
+    expect(a.body).not.toBe(b.body)
+    expect(a.body).not.toBe(EMPTY_BODY)
   })
 })

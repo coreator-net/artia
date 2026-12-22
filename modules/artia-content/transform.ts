@@ -11,6 +11,9 @@
  * Content v3 不再認得這些欄位，會把它們原樣收進 `meta`。
  * 這裡在 `content:file:afterParse` 時把它們搬到 content.config.ts 定義的正式欄位，
  * 讓查詢、導覽樹與網址都以 Arthub 指定的值為準。
+ *
+ * 另外決定哪些東西不能進公開的內容資料庫（受保護頁、草稿，見 sealContent）。
+ * 內文資產網址的改寫在 assets.ts。
  */
 import { preprocessMarkdown } from '@coreator/remark-wysiwyg-breaks'
 
@@ -75,59 +78,71 @@ export function preprocessMarkdownFile(file: { id: string; body: string }): void
   file.body = preprocessMarkdown(file.body || '', { preserveFrontmatter: true })
 }
 
-/** 會帶資產網址的屬性 */
-const ASSET_PROPS = ['src', 'href', 'poster']
+/** 空的內文：受保護頁與草稿的內文不進內容資料庫（那份資料庫整份公開，見 sealContent） */
+export const EMPTY_BODY = {
+  type: 'minimark',
+  value: [],
+  toc: { title: '', searchDepth: 2, depth: 2, links: [] },
+} as const
 
-/** 相對網址：沒有 scheme、不以 / 或 # 開頭 */
-const isRelativeUrl = (value: string): boolean => !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(value)
-
-function decodeProps(props: unknown): void {
-  if (!props || typeof props !== 'object') return
-  const record = props as Record<string, unknown>
-  for (const key of ASSET_PROPS) {
-    const value = record[key]
-    if (typeof value !== 'string' || !value.includes('%') || !isRelativeUrl(value)) continue
-    try {
-      record[key] = decodeURI(value)
-    } catch {
-      // 不合法的編碼（例如單獨的 %）維持原樣
-    }
-  }
-}
-
-function walkMinimark(nodes: unknown[]): void {
-  for (const node of nodes) {
-    if (!Array.isArray(node)) continue
-    const [, props, ...children] = node
-    decodeProps(props)
-    walkMinimark(children)
-  }
-}
-
-function walkHast(nodes: unknown[]): void {
-  for (const node of nodes) {
-    if (!node || typeof node !== 'object') continue
-    const element = node as { props?: unknown; children?: unknown[] }
-    decodeProps(element.props)
-    if (Array.isArray(element.children)) walkHast(element.children)
-  }
+/** 受保護：front matter 的 passwordHash 有值（空字串、空白、null 都不算） */
+export function isProtectedFrontMatter(data: Record<string, unknown>): boolean {
+  return typeof data.passwordHash === 'string' && data.passwordHash.trim() !== ''
 }
 
 /**
- * Markdown 解析時，圖片與連結網址裡的非 ASCII 字元會被百分比編碼
- * （`![](./符契師.png)` → `src="./%E7%AC%A6…png"`），
- * 但 nuxt-content-assets 用磁碟上的原始檔名比對，編碼過的網址比對不到，圖片就留在相對路徑：
- * 預設語系的頁面碰巧載得到，非預設語系（/zh-TW/…、/en/…）會解析到錯的位置。
- *
- * 這裡把「相對」網址解碼回原字，讓 nuxt-content-assets 改寫成正確的絕對路徑。
- * 絕對網址與外部連結不動。就地修改，body 為 minimark 或 hast 皆可。
+ * Arthub 的 front matter 不能有明文的 password 欄位：
+ * 程式只認 passwordHash，寫成 password 的頁面會被當成公開，密碼本身也會進到公開的資料庫。
+ * 回傳錯誤說明；沒問題時回傳 null。
  */
-export function decodeRelativeAssetUrls(body: unknown): void {
-  if (!body || typeof body !== 'object') return
-  const root = body as { type?: string; value?: unknown; children?: unknown }
-  if (root.type === 'minimark' && Array.isArray(root.value)) {
-    walkMinimark(root.value)
-  } else if (Array.isArray(root.children)) {
-    walkHast(root.children)
+export function plaintextPasswordProblem(data: Record<string, unknown>, file: string): string | null {
+  if (!Object.prototype.hasOwnProperty.call(data, 'password')) return null
+  return `${file}：front matter 有明文的 password 欄位。受保護內容要寫 passwordHash（scrypt 的 PHC 字串，見 README「密碼保護內容」），不能寫明文密碼。`
+}
+
+/**
+ * 受保護頁與草稿在內容資料庫裡只留這些欄位（白名單）：足夠出現在導覽、排序、前後頁與上鎖畫面，
+ * 不含任何從內文或作者紀錄來的東西（摘要、歷史紀錄的 commit 訊息、標籤、meta…）。
+ * 跟內容 API 的上鎖摘要（server/utils/protectedContent.ts 的 lockedSummary）是同一個原則。
+ */
+const SEALED_KEEP = new Set([
+  // Nuxt Content 的識別與路徑
+  'id', 'stem', 'extension', 'path', 'title', 'navigation', '__metadata',
+  // 狀態
+  'draft', 'partial', 'protected',
+  // 導覽、排序、上鎖畫面
+  'arthubId', 'type', 'genre', 'bookCode', 'dir', 'sortAnchor', 'passwordHint', 'modifyTime',
+])
+
+/**
+ * 封存不該公開的內容。Nuxt Content 的資料庫整份對外公開（/__nuxt_content/<集合>/sql_dump.txt、query 端點、
+ * 瀏覽器端的 queryCollection），所以寫進去的每個欄位都當成公開：
+ * - 每一頁：passwordHash（與誤寫的明文 password）拿掉。
+ * - 受保護頁與草稿：只留 SEALED_KEEP 的欄位，內文換成空的、摘要清空、meta 清空；受保護頁標記 protected: true。
+ *   受保護頁的完整內文、摘要、歷史紀錄與雜湊在建置期另外處理，只打包進伺服器（見 library.ts、server/api/content）。
+ * 就地修改並回傳同一個物件。
+ */
+export function sealContent<T extends ParsedContent>(sealed: T): T {
+  const content: ParsedContent = sealed
+  const meta = (content.meta ?? {}) as Record<string, unknown>
+  const isProtected = isProtectedFrontMatter(content) || isProtectedFrontMatter(meta)
+
+  delete content.passwordHash
+  delete meta.passwordHash
+  // 明文密碼欄位在建置期就會擋下（plaintextPasswordProblem）；這裡再確保它不進資料庫
+  delete meta.password
+
+  if (isProtected) content.protected = true
+
+  if (isProtected || content.draft === true) {
+    for (const key of Object.keys(content)) {
+      if (!SEALED_KEEP.has(key)) delete content[key]
+    }
+    content.meta = {}
+    content.body = structuredClone(EMPTY_BODY)
+    content.description = ''
+    content.seo = { title: content.title, description: '' }
   }
+
+  return sealed
 }

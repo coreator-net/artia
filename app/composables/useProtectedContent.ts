@@ -1,7 +1,7 @@
 /**
- * 密碼保護內容：以密碼向內容 API 換取完整內容
+ * 密碼保護內容：以密碼向內容 API 換取完整內容（密碼放在 POST body，不放網址）
  */
-import type { ContentPageResponse } from '#shared/types/content'
+import type { ContentPageResponse, UnlockContentRequest } from '#shared/types/content'
 import { contentApiUrl } from '~/utils/contentPath'
 
 /**
@@ -26,7 +26,8 @@ export const useProtectedContent = () => {
   const verifyPassword = async (contentPath: string, password: string): Promise<VerifyPasswordResult> => {
     try {
       const content = await $fetch<ContentPageResponse>(contentApiUrl(contentPath), {
-        query: { password },
+        method: 'POST',
+        body: { password } satisfies UnlockContentRequest,
       })
       return { success: true, content }
     } catch (error: unknown) {

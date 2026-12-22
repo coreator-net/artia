@@ -96,12 +96,12 @@ describe('useContentPage', () => {
 })
 
 describe('useProtectedContent', () => {
-  it('把密碼當查詢參數送到同一個內容 API，成功時回傳完整內容', async () => {
+  it('把密碼放在 POST body 送到同一個內容 API（不放網址），成功時回傳完整內容', async () => {
     fetchMock.mockResolvedValue(unlockedPage)
 
     const result = await useProtectedContent().verifyPassword('/content/書/第一章', 'pw')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/content/content/%E6%9B%B8/%E7%AC%AC%E4%B8%80%E7%AB%A0', { query: { password: 'pw' } })
+    expect(fetchMock).toHaveBeenCalledWith('/api/content/content/%E6%9B%B8/%E7%AC%AC%E4%B8%80%E7%AB%A0', { method: 'POST', body: { password: 'pw' } })
     expect(result).toEqual({ success: true, content: unlockedPage })
   })
 
@@ -137,7 +137,7 @@ describe('PasswordPrompt', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/content/content/%E6%9B%B8/%E7%AC%AC%E4%B8%80%E7%AB%A0',
-      { query: { password: 'pw' } },
+      { method: 'POST', body: { password: 'pw' } },
     )
     expect(wrapper.emitted('authenticated')).toEqual([[unlockedPage]])
   })

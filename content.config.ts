@@ -39,8 +39,11 @@ export default defineContentConfig({
         bookCode: z.string().optional(),
         /** 排序錨點，逐位比較 */
         sortAnchor: z.array(z.number()).optional(),
-        /** 密碼的 SHA-256 雜湊；空字串或缺少代表不受保護 */
-        passwordHash: z.string().nullable().optional(),
+        /**
+         * 受保護：front matter 的 passwordHash 有值。內文與雜湊不進資料庫（資料庫整份公開），
+         * 由 modules/artia-content 另外打包進伺服器，內容 API 驗過密碼才回傳。
+         */
+        protected: z.boolean().default(false),
         passwordHint: z.string().nullable().optional(),
         modifyTime: z.string().optional(),
         lastVersion: z.number().optional(),

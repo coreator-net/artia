@@ -7,7 +7,8 @@ const { t: themeT } = useTheme()
 const { t } = useI18n()
 // 取得當前頁面的歷史記錄（與頁面主體共用同一份內容）
 const { data: page } = await useContentPage()
-const historyRecords = computed(() => page.value?.historyRecords ?? [])
+// 上鎖頁的摘要沒有歷史紀錄（commit 訊息可能透露內文），解鎖後才有
+const historyRecords = computed(() => (page.value && !page.value._passwordRequired ? page.value.historyRecords ?? [] : []))
 
 // 格式化時間
 const formatTime = (isoTime: string): string => {

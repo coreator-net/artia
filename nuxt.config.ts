@@ -12,13 +12,11 @@ const siteConfig = loadSiteConfig(fileURLToPath(new URL('./site.config.json', im
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-22',
 
-  // nuxt-content-assets 必須排在 @nuxt/content 之前（官方 README 要求）
-  // modules/artia-content 明確排在最前面：它在 content:file:afterParse 先把 Markdown 編碼過的
-  // 相對圖片網址解碼，nuxt-content-assets 才比對得到中文檔名的圖片（hook 依模組註冊順序執行）
+  // modules/artia-content 排在 @nuxt/content 之前：它在 setup 設定 content.build.markdown 的快取指紋，
+  // 也負責內文資產（圖片）與受保護內容（見 modules/artia-content/index.ts）
   modules: [
     // 以本檔位置解析（不用 ~~）：被當成 layer 繼承時（例如整合測試站）~~ 指的是繼承方的根目錄
     fileURLToPath(new URL('./modules/artia-content', import.meta.url)),
-    'nuxt-content-assets',
     '@nuxt/content',
     '@nuxtjs/i18n',
   ],
