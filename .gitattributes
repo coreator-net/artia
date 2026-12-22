@@ -1,0 +1,5 @@
+# 啟動腳本的換行固定住：Windows 的 .bat 用 CRLF，macOS／Linux 的 .sh、.command 用 LF（CRLF 會讓 sh 讀到 \r 而失敗）
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.sh      text eol=lf
+*.command text eol=lf

@@ -16,6 +16,23 @@
 - 🖼️ **資產管理** - 內文圖片與 Markdown 放在同一個資料夾即可
 - 📊 **Google 整合** - 內建 GA4、Google Tag Manager、Search Console、AdSense
 
+## 🏠 自己架 Artia
+
+不會寫程式也能自己架：安裝 Node.js 後雙擊啟動檔（`start.bat`／`start.command`／`start.sh`）就能在自己的電腦上跑；要放到網路上，需要能執行 Node.js 的主機（Artia 有伺服器端程式，不是純靜態網站）。一步一步的說明：
+
+- [自己架 Artia（繁體中文）](docs/self-hosting.zh-TW.md)
+- [Hosting Artia yourself (English)](docs/self-hosting.en.md)
+
+## 📜 授權
+
+Artia 以 [Elastic License 2.0](LICENSE) 授權，白話來說：
+
+- **可以**：自己架、自己改，拿來放你自己的作品。
+- **不可以**：拿 Artia 開代管服務給別人用（把 Artia 的功能當成服務提供給第三方）。
+- 「Artia」「Coreator」的名稱與標誌不在授權範圍內：自架的網站可以寫「Powered by Artia」，但不能讓人以為是官方網站或官方服務，詳見 [TRADEMARKS.md](TRADEMARKS.md)。
+
+以上只是摘要，以 [LICENSE](LICENSE) 原文為準。
+
 ## 🚀 快速開始
 
 ### 環境需求
@@ -438,6 +455,14 @@ npx playwright show-trace test-results/<測試資料夾>/trace.zip
 - **`test.fixme`**：照「正確的行為」寫、但目前 app 還沒做到的測試；註解寫明是哪個 bug。修好後拿掉 `fixme` 就會守住。
 - **CI**：`npm ci && npx playwright install --with-deps chromium && npm run test:e2e`（CI 會設 `CI=1`：失敗重試一次、輸出 HTML 報告到 `playwright-report/`）。
 
+## 📦 打包給作者（export-ignore.json）
+
+Arthub 的「產專案」會把這個 repo 打包給作者自架。根目錄的 `export-ignore.json` 列出打包時要排除的路徑：一個 JSON 字串陣列，每項是相對於 repo 根目錄的 glob（`/` 分隔，`**` 表示底下所有層），符合任何一項的檔案就不放進包裡。
+
+排除的是只給開發用的東西（`.github/`、`.vscode/`、`test/`（含 e2e 的 fixtures）、`playwright.config.ts`、`vitest.config.ts`、測試報告）與建置、安裝產物（`node_modules/`、`.nuxt/`、`.output/` 等）。執行時需要的檔案（`app/`、`server/`、`scripts/`、啟動檔、`package-lock.json`、`Dockerfile`、`LICENSE`…）都不能列進來，`test/unit/exportIgnore.spec.ts` 會逐一比對 repo 裡的檔案守住這一點。新增只給開發用的檔案或資料夾時，記得一起加進來。
+
+打包時要保留檔案的執行權限：`start.sh`、`start.command` 在 git 裡是可執行（100755），壓縮檔裡也要是，macOS 才能雙擊 `start.command`。
+
 ## 📁 專案結構
 
 ```
@@ -542,6 +567,7 @@ content/
 
 ## 📖 文件
 
+- [自己架 Artia](docs/self-hosting.zh-TW.md)／[Hosting Artia yourself](docs/self-hosting.en.md) - 給不寫程式的作者：本機啟動、上線、更新
 - [設定參考](docs/CONFIGURATION.md) - `site.config.json` 的詳細說明、錯誤訊息、舊環境變數對照表
 - [佈局系統](docs/LAYOUT.md) - 頁面區域與區塊擺放
 - [主題自訂指南](docs/THEMING.md) - 主題系統與自訂樣式說明

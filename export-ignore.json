@@ -1,0 +1,19 @@
+[
+  ".git/**",
+  ".github/**",
+  ".vscode/**",
+  "test/**",
+  "playwright.config.ts",
+  "vitest.config.ts",
+  "test-results/**",
+  "playwright-report/**",
+  "coverage/**",
+  "node_modules/**",
+  ".nuxt/**",
+  ".output/**",
+  ".data/**",
+  ".nitro/**",
+  ".cache/**",
+  "dist/**",
+  "export-ignore.json"
+]

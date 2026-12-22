@@ -1,6 +1,7 @@
 {
   "name": "artia",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
