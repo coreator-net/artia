@@ -1,0 +1,5 @@
+{
+  // 整合測試在 node 跑，只用 HTTP 打建置好的站，不匯入 app、server 的程式
+  "extends": "../../.nuxt/tsconfig.node.json",
+  "include": ["./**/*"]
+}

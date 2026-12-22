@@ -1,13 +1,14 @@
 {
   // https://nuxt.com/docs/guide/concepts/typescript
   // Nuxt 4 的專案參照寫法：app、server、shared、node（設定檔與模組）各自一份 tsconfig；
-  // test/nuxt 由 app 涵蓋，test/unit 有自己的 tsconfig
+  // test/nuxt 由 app 涵蓋，test/unit、test/e2e 各有自己的 tsconfig
   "files": [],
   "references": [
     { "path": "./.nuxt/tsconfig.app.json" },
     { "path": "./.nuxt/tsconfig.server.json" },
     { "path": "./.nuxt/tsconfig.shared.json" },
     { "path": "./.nuxt/tsconfig.node.json" },
-    { "path": "./test/unit" }
+    { "path": "./test/unit" },
+    { "path": "./test/e2e" }
   ]
 }

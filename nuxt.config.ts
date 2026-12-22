@@ -16,7 +16,8 @@ export default defineNuxtConfig({
   // modules/artia-content 明確排在最前面：它在 content:file:afterParse 先把 Markdown 編碼過的
   // 相對圖片網址解碼，nuxt-content-assets 才比對得到中文檔名的圖片（hook 依模組註冊順序執行）
   modules: [
-    '~~/modules/artia-content',
+    // 以本檔位置解析（不用 ~~）：被當成 layer 繼承時（例如整合測試站）~~ 指的是繼承方的根目錄
+    fileURLToPath(new URL('./modules/artia-content', import.meta.url)),
     'nuxt-content-assets',
     '@nuxt/content',
     '@nuxtjs/i18n',
@@ -36,7 +37,8 @@ export default defineNuxtConfig({
   ],
 
   // 主題系統：main.css 匯入 Tailwind 與各主題檔
-  css: ['~/assets/css/main.css'],
+  // 以本檔位置解析，理由同上（~ 在 layer 裡指的是繼承方的 app/）
+  css: [fileURLToPath(new URL('./app/assets/css/main.css', import.meta.url))],
 
   // Tailwind CSS v4 官方 Vite 整合
   vite: {

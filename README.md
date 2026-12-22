@@ -406,7 +406,9 @@ artia/
 ├── content.config.ts             # Nuxt Content 3 集合定義
 ├── test/
 │   ├── unit/                     # 純函式單元測試（node 環境）
-│   └── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
+│   ├── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
+│   ├── e2e/                      # 整合測試：建置 fixtures/site 後起站，從 HTTP 驗證（埠 3101）
+│   └── fixtures/site/            # 整合測試站（繼承本專案，內容換成測試專用）
 ├── docs/                         # 設定、佈局、主題、部署文件
 ├── site.config.json              # 網站設定（可公開的部分）
 ├── site.config.schema.json       # 網站設定的格式正本（JSON Schema）
