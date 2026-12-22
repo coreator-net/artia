@@ -100,13 +100,14 @@ test.describe('目錄（TOC）', () => {
 })
 
 test.describe('歷史時間軸', () => {
-  test('依紀錄列出作者與說明', async ({ page, goto }) => {
+  test('依紀錄列出說明與時間；修改者只有代碼，不顯示', async ({ page, goto }) => {
     await goto(BOOK.page1, { waitUntil: 'hydration' })
     const history = page.locator('aside', { has: page.getByRole('heading', { name: '歷史記錄' }) })
-    await expect(history.getByText('測試員')).toBeVisible()
     await expect(history.getByText('Create Page')).toBeVisible()
-    await expect(history.getByText('校對員')).toBeVisible()
     await expect(history.getByText('修正錯字')).toBeVisible()
+    // 打包只給修改者的代碼（code），對讀者沒有意義，名字從哪裡來定案前不顯示
+    await expect(history).not.toContainText('tester')
+    await expect(history).not.toContainText('proofreader')
     await expect(history.locator('time')).toHaveCount(2)
   })
 

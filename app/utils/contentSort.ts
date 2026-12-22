@@ -7,7 +7,8 @@ interface SortableItem {
   path?: string
   title?: string
   type?: string
-  sortAnchor?: number[]
+  /** Arthub 的排序錨點：定寬十進位字串，每 4 個字元一層（見 compareAnchors） */
+  sortAnchor?: string
   children?: SortableItem[]
   [key: string]: any
 }
@@ -22,20 +23,16 @@ interface SortOptions {
 }
 
 /**
- * 比較兩個項目的 sortAnchor
- * 沒有 sortAnchor 的項目視為空陣列（所有元素為 0）
+ * 比較兩個項目的 sortAnchor：逐 UTF-16 code unit 比較字串（ordinal），不轉成數字、不用 localeCompare
+ *
+ * 錨點是 Arthub 產生的定寬十進位字串，每層固定 4 個字元（Arthub.Core/Models/Page/SortAnchor.cs）。
+ * 每層等寬，所以字串比較的結果就等於逐層比數字；短的是長的前綴時短的排前面（例如 "0001" 在 "00010005" 前）。
+ * 沒有 sortAnchor 的項目視為空字串，排在任何錨點之前。
  */
 export const compareAnchors = (aItem: SortableItem, bItem: SortableItem): number => {
-  const aArr = Array.isArray(aItem?.sortAnchor) ? aItem.sortAnchor : []
-  const bArr = Array.isArray(bItem?.sortAnchor) ? bItem.sortAnchor : []
-  
-  const maxLen = Math.max(aArr.length, bArr.length)
-  for (let i = 0; i < maxLen; i++) {
-    const aVal = aArr[i] ?? 0
-    const bVal = bArr[i] ?? 0
-    if (aVal !== bVal) return aVal - bVal
-  }
-  return 0
+  const a = typeof aItem?.sortAnchor === 'string' ? aItem.sortAnchor : ''
+  const b = typeof bItem?.sortAnchor === 'string' ? bItem.sortAnchor : ''
+  return a < b ? -1 : a > b ? 1 : 0
 }
 
 /**
@@ -65,7 +62,7 @@ export const sortContentItems = <T extends SortableItem>(
   let itemsToSort = items
   if (filterPages) {
     itemsToSort = items.filter(
-      (item) => Array.isArray(item?.sortAnchor) || item?.type === 'page'
+      (item) => typeof item?.sortAnchor === 'string' || item?.type === 'page'
     )
   }
 

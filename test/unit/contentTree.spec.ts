@@ -45,8 +45,8 @@ const nav = (): ArtiaNavItem[] => [
             page: false,
             children: [
               { title: '書的介紹', path: '/content/史詩/書/intro', type: 'book' },
-              { title: '第二章', path: '/content/史詩/書/ch2', type: 'page', sortAnchor: [2] },
-              { title: '第一章', path: '/content/史詩/書/ch1', type: 'page', sortAnchor: [1] },
+              { title: '第二章', path: '/content/史詩/書/ch2', type: 'page', sortAnchor: '0002' },
+              { title: '第一章', path: '/content/史詩/書/ch1', type: 'page', sortAnchor: '0001' },
             ],
           },
         ],
@@ -172,8 +172,8 @@ describe('buildChapterDisplayList', () => {
   })
 
   it('保留原本的欄位（路徑等）', () => {
-    const [item] = buildChapterDisplayList([{ title: 'T', path: '/t', sortAnchor: [3] }])
-    expect(item).toMatchObject({ path: '/t', sortAnchor: [3], displayTitle: 'T' })
+    const [item] = buildChapterDisplayList([{ title: 'T', path: '/t', sortAnchor: '0003' }])
+    expect(item).toMatchObject({ path: '/t', sortAnchor: '0003', displayTitle: 'T' })
   })
 })
 
@@ -193,11 +193,11 @@ describe('chapterDisplayTitles', () => {
   it('每本書各自排序後計算續頁標題，與書籍目錄、上一頁／下一頁一致', () => {
     const titles = chapterDisplayTitles([
       // 順序打亂、兩本書混在一起（最新內容就是這樣拿到的）
-      { path: '/a/2', title: '', type: 'page', bookCode: 'a', sortAnchor: [1.5] },
-      { path: '/b/1', title: '序', type: 'page', bookCode: 'b', sortAnchor: [1] },
-      { path: '/a/1', title: '第一章', type: 'page', bookCode: 'a', sortAnchor: [1] },
-      { path: '/b/2', title: '', type: 'page', bookCode: 'b', sortAnchor: [2] },
-      { path: '/a/3', title: '第二章', type: 'page', bookCode: 'a', sortAnchor: [2] },
+      { path: '/a/2', title: '', type: 'page', bookCode: 'a', sortAnchor: '00015000' },
+      { path: '/b/1', title: '序', type: 'page', bookCode: 'b', sortAnchor: '0001' },
+      { path: '/a/1', title: '第一章', type: 'page', bookCode: 'a', sortAnchor: '0001' },
+      { path: '/b/2', title: '', type: 'page', bookCode: 'b', sortAnchor: '0002' },
+      { path: '/a/3', title: '第二章', type: 'page', bookCode: 'a', sortAnchor: '0002' },
     ])
     expect(Object.fromEntries(titles)).toEqual({
       '/a/1': '第一章',
@@ -210,8 +210,8 @@ describe('chapterDisplayTitles', () => {
 
   it('不屬於書的頁面以資料夾為範圍；沒有範圍的頁面維持自己的標題', () => {
     const titles = chapterDisplayTitles([
-      { path: '/d/1', title: '短文', type: 'page', dir: '/d', sortAnchor: [1] },
-      { path: '/d/2', title: '', type: 'page', dir: '/d', sortAnchor: [2] },
+      { path: '/d/1', title: '短文', type: 'page', dir: '/d', sortAnchor: '0001' },
+      { path: '/d/2', title: '', type: 'page', dir: '/d', sortAnchor: '0002' },
       { path: '/x', title: '孤頁', type: 'page' },
     ])
     expect(titles.get('/d/2')).toBe('短文 (2)')

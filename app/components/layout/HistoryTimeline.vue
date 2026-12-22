@@ -58,7 +58,7 @@ const formatRelativeTime = (isoTime: string): string => {
         <!-- 記錄內容 -->
         <div :class="themeT('sidebar-history-content')">
           <div :class="themeT('sidebar-history-header')">
-            <span :class="themeT('sidebar-history-author')">{{ record.name }}</span>
+            <!-- 修改者：Arthub 的打包只給代碼（code），沒有名字；代碼對讀者沒有意義，名字從哪裡來定案前先不顯示 -->
             <span :class="themeT('sidebar-history-time')">{{ formatRelativeTime(record.recordTime) }}</span>
           </div>
           <p :class="themeT('sidebar-history-commit')">{{ record.commit }}</p>

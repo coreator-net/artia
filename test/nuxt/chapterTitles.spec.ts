@@ -26,9 +26,9 @@ function builder(items: unknown[]) {
 
 /** 同一本書的三頁（順序打亂）：第一章、第一章的續頁、第二章 */
 const bookPages = [
-  { path: '/content/書/3', title: '第二章', type: 'page', bookCode: 'book', sortAnchor: [2], modifyTime: '2026-03-04T00:00:00Z', description: '' },
-  { path: '/content/書/2', title: '', type: 'page', bookCode: 'book', sortAnchor: [1.5], modifyTime: '2026-03-02T00:00:00Z', description: '' },
-  { path: '/content/書/1', title: '第一章', type: 'page', bookCode: 'book', sortAnchor: [1], modifyTime: '2026-03-03T00:00:00Z', description: '' },
+  { path: '/content/書/3', title: '第二章', type: 'page', bookCode: 'book', sortAnchor: '0002', modifyTime: '2026-03-04T00:00:00Z', description: '' },
+  { path: '/content/書/2', title: '', type: 'page', bookCode: 'book', sortAnchor: '00015000', modifyTime: '2026-03-02T00:00:00Z', description: '' },
+  { path: '/content/書/1', title: '第一章', type: 'page', bookCode: 'book', sortAnchor: '0001', modifyTime: '2026-03-03T00:00:00Z', description: '' },
 ]
 
 beforeEach(() => {

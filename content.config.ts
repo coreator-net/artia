@@ -9,9 +9,9 @@
  */
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
-/** 歷史紀錄（HistoryTimeline 使用） */
+/** 歷史紀錄（HistoryTimeline 使用）：書與頁一樣，code 是修改者的代碼（不是名字） */
 const historyRecord = z.object({
-  name: z.string(),
+  code: z.string(),
   recordTime: z.string(),
   commit: z.string(),
 })
@@ -37,8 +37,8 @@ export default defineContentConfig({
         type: z.string().optional(),
         genre: z.string().optional(),
         bookCode: z.string().optional(),
-        /** 排序錨點，逐位比較 */
-        sortAnchor: z.array(z.number()).optional(),
+        /** 排序錨點：定寬十進位字串，以字串 ordinal 比較（見 app/utils/contentSort.ts 的 compareAnchors） */
+        sortAnchor: z.string().optional(),
         /**
          * 受保護：front matter 的 passwordHash 有值。內文與雜湊不進資料庫（資料庫整份公開），
          * 由 modules/artia-content 另外打包進伺服器，內容 API 驗過密碼才回傳。
@@ -46,9 +46,12 @@ export default defineContentConfig({
         protected: z.boolean().default(false),
         passwordHint: z.string().nullable().optional(),
         modifyTime: z.string().optional(),
-        lastVersion: z.number().optional(),
+        /** 內文的修訂次數 */
+        lastRevision: z.number().optional(),
         hashTags: z.array(z.string()).optional(),
         historyRecords: z.array(historyRecord).optional(),
+        /** 最後的修改者：只有代碼（不是名字） */
+        modifier: z.object({ code: z.string() }).optional(),
       }),
     }),
   },

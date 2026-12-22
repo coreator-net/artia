@@ -30,9 +30,9 @@ const tree = () => [
         page: false,
         children: [
           { title: 'E2E 測試書', path: '/content/e2e-book/_intro.e2e-book', type: 'book' },
-          { title: '第一章', path: '/content/e2e-book/0000-0001', type: 'page', sortAnchor: [1] },
-          { title: '', path: '/content/e2e-book/0000-0002', type: 'page', sortAnchor: [1.5] },
-          { title: '第二章', path: '/content/e2e-book/0000-0003', type: 'page', sortAnchor: [2] },
+          { title: '第一章', path: '/content/e2e-book/0000-0001', type: 'page', sortAnchor: '0001' },
+          { title: '', path: '/content/e2e-book/0000-0002', type: 'page', sortAnchor: '00015000' },
+          { title: '第二章', path: '/content/e2e-book/0000-0003', type: 'page', sortAnchor: '0002' },
         ],
       },
     ],

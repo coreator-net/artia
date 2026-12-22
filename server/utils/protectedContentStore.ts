@@ -17,7 +17,7 @@ export interface ProtectedContentRecord {
   /** 內容資料庫裡封存掉、解鎖後才給的欄位（取自 front matter） */
   details: {
     description?: string
-    historyRecords?: { name: string; recordTime: string; commit: string }[]
+    historyRecords?: { code: string; recordTime: string; commit: string }[]
     hashTags?: string[]
   }
 }

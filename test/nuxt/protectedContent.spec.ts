@@ -30,7 +30,7 @@ const lockedPage = {
   title: '第一章',
   type: 'page',
   bookCode: 'book',
-  sortAnchor: [1],
+  sortAnchor: '0001',
   body: null,
   _protected: true,
   _passwordRequired: true,
@@ -47,7 +47,7 @@ const unlockedPage = {
   body: unlockedBody,
   _passwordRequired: undefined,
   _authenticated: true,
-  historyRecords: [{ name: '梗', recordTime: new Date().toISOString(), commit: '修正錯字' }],
+  historyRecords: [{ code: 'geng', recordTime: new Date().toISOString(), commit: '修正錯字' }],
 }
 
 function setRoute(path: string, slug: string[] | undefined) {
@@ -214,12 +214,12 @@ describe('目錄（TOC）與歷史紀錄共用頁面資料', () => {
     expect(link.attributes('href')).toBe('#secret-heading')
   })
 
-  it('歷史紀錄列出修改者與訊息', async () => {
+  it('解鎖後歷史紀錄列出訊息；修改者只有代碼，不顯示', async () => {
     fetchMock.mockResolvedValue(unlockedPage)
     const wrapper = await mountSuspended(HistoryTimeline)
 
-    expect(wrapper.text()).toContain('梗')
     expect(wrapper.text()).toContain('修正錯字')
+    expect(wrapper.text()).not.toContain('geng')
   })
 
   it('沒有歷史紀錄時顯示空狀態', async () => {
@@ -234,8 +234,8 @@ describe('頁面主體（LayoutPageContent）', () => {
   it('受保護頁面先顯示密碼框；解鎖後換上內文，目錄同步拿到標題', async () => {
     fetchMock.mockResolvedValueOnce(lockedPage)
     queryCollectionMock.mockReturnValue(siblingsBuilder([
-      { path: '/content/書/第一章', title: '第一章', type: 'page', sortAnchor: [1] },
-      { path: '/content/書/第二章', title: '第二章', type: 'page', sortAnchor: [2] },
+      { path: '/content/書/第一章', title: '第一章', type: 'page', sortAnchor: '0001' },
+      { path: '/content/書/第二章', title: '第二章', type: 'page', sortAnchor: '0002' },
     ]))
 
     const page = await mountSuspended(PageContent)
@@ -308,8 +308,8 @@ describe('頁面主體（LayoutPageContent）', () => {
   it('不受保護的頁面直接顯示內文與前後頁導覽', async () => {
     fetchMock.mockResolvedValueOnce({ ...unlockedPage, _protected: undefined, _authenticated: undefined })
     queryCollectionMock.mockReturnValue(siblingsBuilder([
-      { path: '/content/書/第二章', title: '第二章', type: 'page', sortAnchor: [2] },
-      { path: '/content/書/第一章', title: '第一章', type: 'page', sortAnchor: [1] },
+      { path: '/content/書/第二章', title: '第二章', type: 'page', sortAnchor: '0002' },
+      { path: '/content/書/第一章', title: '第一章', type: 'page', sortAnchor: '0001' },
     ]))
 
     const page = await mountSuspended(PageContent)

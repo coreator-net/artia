@@ -28,7 +28,7 @@ const tree = [{
   title: 'Content', path: '/content', children: [{
     title: '書', path: '/content/書', children: [
       { title: '我的書', path: '/content/書/_intro', type: 'book' },
-      { title: '第一章', path: '/content/書/1', type: 'page', sortAnchor: [1] },
+      { title: '第一章', path: '/content/書/1', type: 'page', sortAnchor: '0001' },
     ],
   }],
 }]

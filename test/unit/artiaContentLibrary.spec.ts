@@ -29,7 +29,7 @@ beforeEach(() => {
   write('content/書/沒人用.png', Buffer.from('unused'))
   write('content/書/草稿圖.png', Buffer.from('draft'))
   write('content/書/1. 公開.md', '---\ntitle: 公開\n---\n\n![公開.png](./公開.png)\n\n![共用](./%E5%85%B1%E7%94%A8.png)\n')
-  write('content/書/2. 密章.md', `---\ntitle: 密章\ndescription: 密章摘要\npasswordHash: "${HASH}"\nhashTags: [標籤]\nhistoryRecords:\n  - name: 梗\n    recordTime: '2026-01-01'\n    commit: 伏筆\n---\n\n## 標題\n\n秘密 SECRET\n\n![密圖](./密圖.png)\n\n![共用](./共用.png)\n`)
+  write('content/書/2. 密章.md', `---\ntitle: 密章\ndescription: 密章摘要\npasswordHash: "${HASH}"\nhashTags: [標籤]\nhistoryRecords:\n  - code: geng\n    recordTime: '2026-01-01'\n    commit: 伏筆\n---\n\n## 標題\n\n秘密 SECRET\n\n![密圖](./密圖.png)\n\n![共用](./共用.png)\n`)
   write('content/書/3. 草稿.md', '---\ntitle: 草稿\n_draft: true\n---\n\n![草稿圖](./草稿圖.png)\n')
   write('content/書/4. 空密碼.md', '---\ntitle: 空密碼\npasswordHash: ""\n---\n\n公開內文\n')
 })
@@ -53,7 +53,7 @@ describe('scanContentLibrary', () => {
     expect(record.details).toEqual({
       description: '密章摘要',
       hashTags: ['標籤'],
-      historyRecords: [{ name: '梗', recordTime: '2026-01-01', commit: '伏筆' }],
+      historyRecords: [{ code: 'geng', recordTime: '2026-01-01', commit: '伏筆' }],
     })
     const json = JSON.stringify(record.body)
     expect(json).toContain('SECRET')

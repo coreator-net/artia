@@ -180,7 +180,7 @@ describe('內容 API', () => {
       type: 'page',
       bookCode: 'fixturebook',
       dir: '/content/測試書',
-      sortAnchor: [2],
+      sortAnchor: '0002',
       passwordHint: 'fixture',
       body: null,
       _protected: true,

@@ -69,7 +69,7 @@ const handleAuthenticated = (content: ContentPageResponse) => {
 
 const isPageContent = computed(() => {
   const content = page.value
-  return content?.type === 'page' || content?.type === 'markdown' || Array.isArray(content?.sortAnchor)
+  return content?.type === 'page' || content?.type === 'markdown' || typeof content?.sortAnchor === 'string'
 })
 </script>
 

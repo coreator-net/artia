@@ -10,7 +10,7 @@ import { sortContentItems } from './contentSort'
 
 export interface ArtiaNavItem extends ContentNavigationItem {
   type?: 'folder' | 'book' | 'page' | string
-  sortAnchor?: number[]
+  sortAnchor?: string
   children?: ArtiaNavItem[]
 }
 
@@ -146,7 +146,7 @@ export function siblingScope(item: { bookCode?: string; dir?: string } | null | 
 /** 跨書的頁面清單（例如最新內容）算顯示標題需要的欄位 */
 export interface ScopedChapterSource extends ChapterSource {
   type?: string
-  sortAnchor?: number[]
+  sortAnchor?: string
   bookCode?: string
   dir?: string
 }

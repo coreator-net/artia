@@ -37,9 +37,12 @@ describe('歷史時間軸（HistoryTimeline）', () => {
   it('每筆紀錄的時間是 <time datetime>，相對時間在掛載後依「現在」計算', async () => {
     clearNuxtData()
     const yesterday = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString()
-    fetchMock.mockResolvedValue({ path: '/a', title: 'A', body: null, historyRecords: [{ name: '梗', recordTime: yesterday, commit: '修正錯字' }] })
+    fetchMock.mockResolvedValue({ path: '/a', title: 'A', body: null, historyRecords: [{ code: 'geng', recordTime: yesterday, commit: '修正錯字' }] })
     const wrapper = await mountSuspended(HistoryTimeline)
     expect(wrapper.find('time').attributes('datetime')).toBe(yesterday)
     expect(wrapper.find('[class*="sidebar-history-time-"]').text()).toBe('昨天')
+    // 修改者只有代碼（code），名字從哪裡來定案前不顯示
+    expect(wrapper.text()).not.toContain('geng')
+    expect(wrapper.text()).toContain('修正錯字')
   })
 })

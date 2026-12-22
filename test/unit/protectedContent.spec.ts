@@ -23,9 +23,9 @@ const item = (overrides: Partial<ContentCollectionItem> = {}): ContentCollection
   type: 'page',
   bookCode: 'book',
   dir: '/content/book',
-  sortAnchor: [1],
+  sortAnchor: '0001',
   passwordHint: '生日',
-  historyRecords: [{ name: '梗', recordTime: '2026-01-01T00:00:00Z', commit: '加入伏筆' }],
+  historyRecords: [{ code: 'geng', recordTime: '2026-01-01T00:00:00Z', commit: '加入伏筆' }],
   ...overrides,
 } as ContentCollectionItem)
 
@@ -37,7 +37,7 @@ describe('lockedSummary', () => {
       type: 'page',
       bookCode: 'book',
       dir: '/content/book',
-      sortAnchor: [1],
+      sortAnchor: '0001',
       passwordHint: '生日',
       body: null,
       _protected: true,
