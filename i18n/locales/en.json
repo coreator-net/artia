@@ -30,7 +30,8 @@
     "of": "of",
     "empty": "This page has no content",
     "pagination": "Pages",
-    "goTo": "Page {page} {title}"
+    "goTo": "Page {page} {title}",
+    "backHome": "Back to home"
   },
   "content": {
     "clickForMore": "Click to view more content...",

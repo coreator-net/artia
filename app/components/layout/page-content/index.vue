@@ -12,8 +12,8 @@ const { t: themeT } = useTheme()
 const { t, locales } = useI18n()
 const site = useSiteConfig()
 
-// 頁面內容：與目錄（TOC）共用同一份資料
-const { data: page, error } = await useContentPage()
+// 頁面內容：與目錄（TOC）共用同一份資料。拿不到時頁面（pages/[...slug].vue）已經轉成錯誤頁，這裡不再處理
+const { data: page } = await useContentPage()
 
 // SEO：標題「頁名 – 站名」、該頁的描述（受保護頁不帶描述，沿用全站預設）
 const siteName = computed(() => site.site.name || t('site.name'))
@@ -73,14 +73,7 @@ const isPageContent = computed(() => {
 
 <template>
   <article :class="themeT('page-article')" :lang="articleLang">
-    <!-- 伺服器的錯誤訊息是給開發者看的英文，讀者只看到翻譯過的說明 -->
-    <section v-if="error" role="alert">
-      <p>{{ t('page.error') }}</p>
-    </section>
-    <section v-else-if="!page">
-      <p>{{ t('page.notFound') }}</p>
-    </section>
-    <section v-else>
+    <section v-if="page">
       <!-- 顯示密碼提示 -->
       <LayoutPageContentPasswordPrompt
         v-if="showPasswordPrompt"

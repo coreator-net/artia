@@ -30,7 +30,8 @@
     "of": "共",
     "empty": "此頁面沒有內容",
     "pagination": "頁面導覽",
-    "goTo": "第 {page} 頁 {title}"
+    "goTo": "第 {page} 頁 {title}",
+    "backHome": "回到首頁"
   },
   "content": {
     "clickForMore": "點擊查看更多內容...",

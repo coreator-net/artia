@@ -295,13 +295,13 @@ describe('頁面主體（LayoutPageContent）', () => {
     expect(page.text()).toContain('密碼提示：生日')
   })
 
-  it('內容 API 失敗：顯示翻譯過的錯誤，不顯示伺服器的英文訊息', async () => {
+  it('內容 API 失敗：主體什麼都不渲染，也不顯示伺服器的英文訊息（錯誤由 pages/[...slug].vue 交給 error.vue，見 errorPage.spec）', async () => {
     fetchMock.mockRejectedValueOnce(Object.assign(new Error('[GET] "/api/content/x": 500 Internal Server Error'), { statusCode: 500 }))
     queryCollectionMock.mockReturnValue(siblingsBuilder([]))
 
     const page = await mountSuspended(PageContent)
 
-    expect(page.find('[role="alert"]').text()).toBe('內容載入失敗，請稍後再試。')
+    expect(page.find('section').exists()).toBe(false)
     expect(page.text()).not.toContain('Internal Server Error')
   })
 
