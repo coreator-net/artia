@@ -47,6 +47,8 @@ describe('export-ignore.json', () => {
       'test/browser/support/config.ts',
       'test/fixtures/browser-site/site.config.e2e.json',
       'test/fixtures/site/nuxt.config.ts',
+      'test/export/playwright.config.ts',
+      'test/fixtures/export-site/content/content/book-a/_intro.book-a.md',
       'playwright.config.ts',
       'vitest.config.ts',
       'export-ignore.json',

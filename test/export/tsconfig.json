@@ -1,0 +1,9 @@
+{
+  // 產出專案的 e2e（Playwright）在 node 跑，打起來的站，不匯入 app、server 的程式；
+  // 會用到 child_process、fs 等 Node 的 API（.nuxt/tsconfig.node.json 的 types 是空的），所以明講要 node 的型別
+  "extends": "../../.nuxt/tsconfig.node.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["./**/*"]
+}

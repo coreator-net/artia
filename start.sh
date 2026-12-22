@@ -17,7 +17,8 @@ node scripts/check-node-version.mjs || exit 1
 
 if [ ! -d node_modules ]; then
   echo "第一次執行：正在安裝需要的套件，要等幾分鐘… / First run: installing packages, this takes a few minutes..."
-  if ! npm ci; then
+  # --ignore-scripts：安裝只裝套件，不跑 postinstall 的 nuxt prepare（它會讀 site.config.json，設定有錯會被誤報成安裝失敗；建置時會再準備一次）
+  if ! npm ci --ignore-scripts; then
     echo ""
     echo "安裝套件失敗，請看上面的訊息（常見原因：沒有網路）。"
     echo "Installing packages failed; see the messages above (a common cause is no internet connection)."

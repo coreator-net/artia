@@ -109,11 +109,41 @@ describe('SidebarDrawer', () => {
     expect(panel(w).find('[class*="featured-section"]').exists()).toBe(false)
   })
 
-  it('兩側都沒有會收起來的區塊時不顯示', async () => {
+  // 側欄類的區塊放在上方／中間／下方時，主題 CSS 一樣在窄螢幕把它收起來；不放進面板的話就完全看不到
+  it('放在上方、中間、下方的側欄類區塊也放進面板，照上→中→下的位置排', async () => {
+    useAppConfig().site.layout.home = [
+      { kind: 'history', area: 'bottom', visible: true },
+      { kind: 'author', area: 'top', visible: true },
+      { kind: 'navigation', area: 'center', visible: true },
+    ]
+    const w = await mountDrawer('home')
+    await button(w).trigger('click')
+    await flushPromises()
+    const kinds = panel(w).findAll('aside').map(el => el.classes().find(c => c.startsWith('artia-sidebar-')))
+    expect(kinds).toEqual([
+      'artia-sidebar-author-theme-classic',
+      'artia-sidebar-content-theme-classic',
+      'artia-sidebar-history-theme-classic',
+    ])
+  })
+
+  it('閱讀頁只有放在上方的目錄時也有按鈕', async () => {
     useAppConfig().site.layout.read = [{ kind: 'toc', area: 'top', visible: true }]
+    const w = await mountDrawer()
+    await button(w).trigger('click')
+    await flushPromises()
+    expect(panel(w).find('[class*="sidebar-toc"]').exists()).toBe(true)
+  })
+
+  it('沒有任何會收起來的區塊時不顯示', async () => {
+    useAppConfig().site.layout.read = []
     expect((await mountDrawer()).find('button').exists()).toBe(false)
     wrapper?.unmount()
-    useAppConfig().site.layout.home = [{ kind: 'featured', area: 'right', visible: true }]
+    useAppConfig().site.layout.home = [
+      { kind: 'featured', area: 'right', visible: true },
+      { kind: 'hero', area: 'top', visible: true },
+      { kind: 'author', area: 'left', visible: false },
+    ]
     expect((await mountDrawer('home')).find('button').exists()).toBe(false)
   })
 })

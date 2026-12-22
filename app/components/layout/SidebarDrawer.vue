@@ -2,8 +2,8 @@
 /**
  * LayoutSidebarDrawer - 窄螢幕（xl 以下）的側欄開關
  *
- * 側欄（作品導覽、書籍目錄、目錄、歷史、作者）在 xl 以下收起來；這裡提供一顆按鈕，
- * 把左右兩側的區塊在內容上方展開成一塊面板。做法與頁首的手機選單一致（揭露式）：
+ * 側欄類的區塊（作品導覽、書籍目錄、目錄、歷史、作者）在 xl 以下收起來——不管作者把它們放在哪個位置
+ * （主題 CSS 是跟著區塊走，不是跟著位置）；這裡提供一顆按鈕，把各位置上收起來的區塊在內容上方展開成一塊面板。做法與頁首的手機選單一致（揭露式）：
  * 按鈕帶 aria-expanded／aria-controls、打開後焦點移到面板裡第一個可操作的元素
  * （區塊還在載入、還沒有可操作的元素時移到面板本身，下一個 Tab 就進到面板裡）、
  * Esc 收起並把焦點還給按鈕、換頁後收起。xl 以上側欄本來就在，按鈕與面板都不顯示。
@@ -25,9 +25,13 @@ const { t } = useI18n()
 const route = useRoute()
 const { getSlotSections } = useArtiaLayout()
 
-const collapsedIn = (position: 'left' | 'right') =>
+/** 面板裡照畫面上的位置排：上、左、中、右、下（閱讀頁沒有中） */
+const POSITIONS = ['top', 'left', 'center', 'right', 'bottom'] as const
+
+const collapsedIn = (position: typeof POSITIONS[number]) =>
   getSlotSections(props.page, position).some(section => COLLAPSED_KINDS.includes(section.type))
-const enabled = computed(() => collapsedIn('left') || collapsedIn('right'))
+const positions = computed(() => POSITIONS.filter(collapsedIn))
+const enabled = computed(() => positions.value.length > 0)
 
 const panelId = useId()
 const open = ref(false)
@@ -69,8 +73,7 @@ watch(() => route.fullPath, () => closePanel())
       {{ t(`sidebar.drawer.${page}`) }}
     </button>
     <div v-if="open" :id="panelId" ref="panel" tabindex="-1" :class="themeT('sidebar-drawer-panel')">
-      <LayoutSlot v-if="collapsedIn('left')" :page="page" position="left" :kinds="COLLAPSED_KINDS" />
-      <LayoutSlot v-if="collapsedIn('right')" :page="page" position="right" :kinds="COLLAPSED_KINDS" />
+      <LayoutSlot v-for="position in positions" :key="position" :page="page" :position="position" :kinds="COLLAPSED_KINDS" />
     </div>
   </div>
 </template>

@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import LayoutSlot from '~/components/layout/LayoutSlot.vue'
+import HomePage from '~/pages/index.vue'
 import type { SiteConfig } from '#shared/types/siteConfig'
 
 const site = () => useAppConfig().site
@@ -119,5 +120,39 @@ describe('LayoutSlot', () => {
     const root = wrapper.find('div')
     expect(root.classes()).toContain('w-full')
     expect(root.element.children).toHaveLength(2)
+  })
+})
+
+// 首頁本身不放任何區塊，全部由 layouts/home.vue 照 layout.home 擺。
+// 以前中間沒有可見的區塊時，首頁會自己補上 hero／精選／最新內容：收起來的區塊跑出來、放在別的位置的重複出現，
+// "home": [] 也不是空的首頁（docs/LAYOUT.md 說「代表首頁不放任何區塊」）
+describe('首頁（pages/index.vue）', () => {
+  const stubs = {
+    LayoutHeroSection: { template: '<div class="stub-hero" />' },
+    LayoutRecentContent: { template: '<div class="stub-recent" />' },
+    LayoutFeaturedBooks: { template: '<div class="stub-featured" />' },
+  }
+  const rendered = async () => {
+    const wrapper = await mountSuspended(HomePage, { global: { stubs } })
+    return wrapper.findAll('.stub-hero, .stub-recent, .stub-featured').map(el => el.classes()[0])
+  }
+
+  it('中間唯一的區塊收起來時，不自己補上預設區塊', async () => {
+    site().layout.home = [
+      { kind: 'hero', area: 'top', visible: true },
+      { kind: 'featured', area: 'left', visible: true },
+      { kind: 'recent', area: 'center', visible: false },
+    ]
+    expect(await rendered()).toEqual([])
+  })
+
+  it('"home": [] 的首頁是空的', async () => {
+    site().layout.home = []
+    expect(await rendered()).toEqual([])
+  })
+
+  it('中間有區塊時也不重複畫（中間的區塊由版面的 LayoutSlot 畫）', async () => {
+    site().layout.home = [{ kind: 'hero', area: 'center', visible: true }]
+    expect(await rendered()).toEqual([])
   })
 })

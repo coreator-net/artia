@@ -453,7 +453,21 @@ npx playwright show-trace test-results/<測試資料夾>/trace.zip
 - **變體**：建置期的設定差異（例如聯絡表單關閉）寫在 `test/fixtures/browser-site/nuxt.config.ts` 的 `VARIANTS`，每個變體各建置一份到 `test/fixtures/browser-site/.output/<變體>`。
 - **project**：`site`（大部分測試，用 `default` 變體）、`contact-disabled`（`contact.enabled: false` 的變體）。
 - **`test.fixme`**：照「正確的行為」寫、但目前 app 還沒做到的測試；註解寫明是哪個 bug。修好後拿掉 `fixme` 就會守住。
-- **CI**：`npm ci && npx playwright install --with-deps chromium && npm run test:e2e`（CI 會設 `CI=1`：失敗重試一次、輸出 HTML 報告到 `playwright-report/`）。
+- **CI**：`npm ci && npx playwright install --with-deps chromium && npm run test:e2e && npm run test:e2e:export`（CI 會設 `CI=1`：失敗重試一次、輸出 HTML 報告到 `playwright-report/`）。
+
+### 產出專案的端對端測試（Playwright）
+
+驗證 Arthub「我的 Artia」產出的專案包真的跑得起來、而且照作者的設定排版（`test/export`）：
+
+```bash
+npm run test:e2e:export
+E2E_KEEP_INSTALL=1 npm run test:e2e:export   # 沿用上一次在產出專案裡裝好的 node_modules
+```
+
+- **產出專案**：照 Arthub 的規則，把 git 追蹤的檔案扣掉 `export-ignore.json` 列的，複製到作業系統暫存目錄的 `artia-export-e2e/artia-site`（可用 `ARTIA_EXPORT_E2E_DIR` 換），作品內容（`test/fixtures/export-site/content`）放進 `content/`。
+- **起站**：換上測試用的 `site.config.json`（`test/export/support/siteConfigs.ts`），跑作者的啟動檔：Windows 是 `start.bat`，其他是 `start.sh`。第一次會 `npm ci`（要幾分鐘），之後每換一份設定重新建置一次。用跑測試的那個 Node，所以版本要符合 `package.json` 的 `engines.node`。
+- **測什麼**：首頁與閱讀頁各區塊在設定的位置（top／left／center／right／bottom，以畫面上的位置判斷）、`visible: false` 的不出現、精選書照 `featuredBookCodes` 的順序、站名與標語；三份排版不同的設定各驗一次。設定檔有錯時啟動檔在建置停下、逐條列出錯的欄位、網站不會起來。
+- **埠**：固定 `3391`。
 
 ## 📦 打包給作者（export-ignore.json）
 
@@ -492,9 +506,11 @@ artia/
 │   ├── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
 │   ├── e2e/                      # 整合測試：建置 fixtures/site 後起站，從 HTTP 驗證（埠 3101）
 │   ├── browser/                  # 瀏覽器 e2e（Playwright）：建置 fixtures/browser-site 後起站，看畫面（埠 3102）
+│   ├── export/                   # 產出專案 e2e（Playwright）：照 export-ignore.json 產專案、跑啟動檔，看排版（埠 3391）
 │   └── fixtures/
 │       ├── site/                 # 整合測試站（繼承本專案，內容換成測試專用）
-│       └── browser-site/         # 瀏覽器 e2e 的測試站（同上，另有聯絡表單關閉的變體）
+│       ├── browser-site/         # 瀏覽器 e2e 的測試站（同上，另有聯絡表單關閉的變體）
+│       └── export-site/          # 產出專案 e2e 的作品內容（三本書，放進產出專案的 content/）
 ├── docs/                         # 設定、佈局、主題、部署文件
 ├── site.config.json              # 網站設定（可公開的部分）
 ├── site.config.schema.json       # 網站設定的格式正本（JSON Schema）

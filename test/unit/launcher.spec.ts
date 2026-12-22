@@ -74,7 +74,7 @@ describe('啟動腳本', () => {
       'where node',
       'node scripts\\check-node-version.mjs',
       'if exist node_modules\\ goto :build',
-      'call npm ci',
+      'call npm ci --ignore-scripts',
       ':build',
       'call npm run build',
       'node scripts\\start-local.mjs',
@@ -103,7 +103,7 @@ describe('啟動腳本', () => {
       'https://nodejs.org',
       'node scripts/check-node-version.mjs || exit 1',
       'if [ ! -d node_modules ]; then',
-      'npm ci',
+      'npm ci --ignore-scripts',
       'npm run build',
       'exec node scripts/start-local.mjs',
     ])

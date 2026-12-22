@@ -14,7 +14,8 @@ if errorlevel 1 goto :fail
 
 if exist node_modules\ goto :build
 echo 第一次執行：正在安裝需要的套件，要等幾分鐘… / First run: installing packages, this takes a few minutes...
-call npm ci
+rem --ignore-scripts：安裝只裝套件，不跑 postinstall 的 nuxt prepare（它會讀 site.config.json，設定有錯會被誤報成安裝失敗；建置時會再準備一次）
+call npm ci --ignore-scripts
 if errorlevel 1 goto :install_failed
 
 :build
