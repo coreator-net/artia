@@ -20,7 +20,7 @@ import { assetPublicUrl, contentRelativePath, rewriteAssetUrls } from './assets'
 import { scanContentLibrary } from './library'
 import { parseWithMdc } from './markdown'
 import { applyArthubFrontMatter, preprocessMarkdownFile, sealContent } from './transform'
-import { parseScryptHash } from '../../server/utils/contentPassword'
+import { parseContentPasswordHash } from '../../server/utils/contentPassword'
 import { PROTECTED_CONTENT_STORE } from '../../server/utils/protectedContentStore'
 
 /**
@@ -68,8 +68,8 @@ export default defineNuxtModule({
       writeFileSync(nodePath.join(serverDir, PROTECTED_CONTENT_STORE.key), JSON.stringify(library.protectedContent))
 
       for (const [stem, entry] of Object.entries(library.protectedContent)) {
-        if (!parseScryptHash(entry.passwordHash)) {
-          logger.warn(`${stem}：passwordHash 不是 scrypt 的 PHC 字串（舊的 SHA-256 不再接受），這一頁會維持上鎖，任何密碼都解不開。`)
+        if (!parseContentPasswordHash(entry.passwordHash)) {
+          logger.warn(`${stem}：passwordHash 不是可接受的 ASP.NET Identity v3 雜湊（舊的 SHA-256、v2、HMAC-SHA1、參數超出範圍都不接受），這一頁會維持上鎖，任何密碼都解不開。`)
         }
       }
     }

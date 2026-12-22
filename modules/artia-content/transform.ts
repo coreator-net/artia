@@ -97,7 +97,7 @@ export function isProtectedFrontMatter(data: Record<string, unknown>): boolean {
  */
 export function plaintextPasswordProblem(data: Record<string, unknown>, file: string): string | null {
   if (!Object.prototype.hasOwnProperty.call(data, 'password')) return null
-  return `${file}：front matter 有明文的 password 欄位。受保護內容要寫 passwordHash（scrypt 的 PHC 字串，見 README「密碼保護內容」），不能寫明文密碼。`
+  return `${file}：front matter 有明文的 password 欄位。受保護內容要寫 passwordHash（Arthub 產生的 Identity v3 雜湊，見 README「密碼保護內容」），不能寫明文密碼。`
 }
 
 /**

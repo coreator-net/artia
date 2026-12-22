@@ -445,7 +445,7 @@ Arthub 寫出的 front matter 還有 `_path`、`_dir`、`_draft`、`_id` 等系�
 ```markdown
 ---
 title: 私密內容
-passwordHash: "$scrypt$ln=15,r=8,p=1$<鹽>$<雜湊>"
+passwordHash: "AQAAAAIAAYagAAAAE...（Arthub 產生的雜湊）"
 passwordHint: "提示文字"
 ---
 
@@ -454,11 +454,12 @@ passwordHint: "提示文字"
 
 `passwordHash` 空的或沒有這個欄位就不受保護。
 
-- 雜湊格式是加鹽的 scrypt，以 PHC 字串表示：`$scrypt$ln=<log2 N>,r=<r>,p=<p>$<鹽>$<雜湊>`，
-  鹽與雜湊都是不補 `=` 的 base64，雜湊長度 32 bytes，密碼先做 Unicode NFC 正規化。
-  建議參數 `ln=15,r=8,p=1`、16 bytes 的隨機鹽（Arthub 產生 front matter 時照這個格式寫；
-  實作與測試向量見 `server/utils/contentPassword.ts`、`test/unit/contentPassword.spec.ts`）。
-- 舊的「沒加鹽的 SHA-256 十六進位」不再接受：那種頁面會維持上鎖，建置時會警告。
+- 雜湊格式是 ASP.NET Core Identity v3（加鹽的 PBKDF2，base64）：Arthub 在作者設定密碼時就用 Identity 的
+  `PasswordHasher` 雜湊存起來，產生 front matter 時原樣寫出，artia 照同一個格式驗證。
+  接受 HMAC-SHA256／SHA512、10,000～2,000,000 次、16～64 bytes 的鹽、32～64 bytes 的子金鑰；
+  密碼以 UTF-8 編碼、不做 Unicode 正規化（跟 .NET 端一致）。
+  格式說明、實作與測試向量（含 .NET 產生的黃金向量）見 `server/utils/contentPassword.ts`、`test/unit/contentPassword.spec.ts`。
+- 舊的「沒加鹽的 SHA-256 十六進位」、Identity v2、HMAC-SHA1 都不接受：那種頁面會維持上鎖，建置時會警告。
 - 寫成明文的 `password:` 欄位會讓建置失敗（避免頁面被當成公開、密碼進到公開的資料庫）。
 - 受保護頁的內文、摘要、只有它用到的圖片都不會出現在任何公開的地方（包括 Nuxt Content 的資料庫），
   讀者在頁面輸入密碼後，由 `POST /api/content/<路徑>` 驗證並取回；同一個來源對同一頁每 10 分鐘最多嘗試 10 次。

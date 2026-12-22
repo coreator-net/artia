@@ -85,7 +85,7 @@ describe('preprocessMarkdownFile', () => {
 
 describe('isProtectedFrontMatter', () => {
   it('passwordHash 有值才算受保護；空字串、空白、null、沒有都不算', () => {
-    expect(isProtectedFrontMatter({ passwordHash: '$scrypt$...' })).toBe(true)
+    expect(isProtectedFrontMatter({ passwordHash: 'AQAAAAI-FAKE-HASH' })).toBe(true)
     for (const passwordHash of ['', '   ', null, undefined]) {
       expect(isProtectedFrontMatter({ passwordHash })).toBe(false)
     }
@@ -125,7 +125,7 @@ describe('sealContent', () => {
   })
 
   it('受保護（雜湊在 meta，因為 schema 沒有這個欄位）：只留白名單欄位，內文換成空的，標記 protected', () => {
-    const content = sealContent(parsed({}, { passwordHash: '$scrypt$...' }))
+    const content = sealContent(parsed({}, { passwordHash: 'AQAAAAI-FAKE-HASH' }))
     expect(content).toEqual({
       id: 'content/content/書/1.md',
       stem: 'content/書/1',
@@ -144,11 +144,11 @@ describe('sealContent', () => {
       seo: { title: '第一章', description: '' },
     })
     expect(JSON.stringify(content)).not.toContain('秘密')
-    expect(JSON.stringify(content)).not.toContain('$scrypt$')
+    expect(JSON.stringify(content)).not.toContain('AQAAAAI-FAKE-HASH')
   })
 
   it('雜湊寫在頂層時一樣處理', () => {
-    const content = sealContent(parsed({ passwordHash: '$scrypt$...' }))
+    const content = sealContent(parsed({ passwordHash: 'AQAAAAI-FAKE-HASH' }))
     expect(content.protected).toBe(true)
     expect(content).not.toHaveProperty('passwordHash')
     expect(content.body).toEqual(EMPTY_BODY)

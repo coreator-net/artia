@@ -4,7 +4,7 @@
  * 站只建置一次；郵件設定是執行期設定（環境變數），各情境用 startServer 換環境變數重開同一份建置。
  * 測試內容（test/fixtures/site/content/content/測試書）：
  *   - 第一章：公開，內文有兩張圖（中文檔名、alt 與檔名相同；子資料夾裡含空白的檔名）
- *   - 密章：受保護（scrypt），密碼 fixture-password；內文有只在這頁用到的圖（密圖.png）
+ *   - 密章：受保護（Identity v3 雜湊，跟 Arthub 寫出的格式相同），密碼 fixture-password；內文有只在這頁用到的圖（密圖.png）
  *   - 草稿：_draft，任何地方都不該看得到
  *   - 舊雜湊：受保護，但雜湊是舊的「沒加鹽的 SHA-256」，必須維持上鎖
  * 祕密標記（SECRET-*）只能出現在解鎖後的回應裡。
@@ -242,7 +242,7 @@ describe('內容 API', () => {
 })
 
 describe('受保護內容不會從任何公開的地方外流', () => {
-  const SECRETS = ['SECRET-BODY', 'SECRET-DESC', 'SECRET-HISTORY', 'SECRET-TAG', 'SECRET-DRAFT', 'SECRET-LEGACY', '$scrypt$', '66c76b446bcb3002f4bebe35b74f7f7d4a3245190777e84273f02123a310d995']
+  const SECRETS = ['SECRET-BODY', 'SECRET-DESC', 'SECRET-HISTORY', 'SECRET-TAG', 'SECRET-DRAFT', 'SECRET-LEGACY', 'AQAAAAIAACcQAAAAEmFydGlhLWZpeHR1cmUtc2FsdKNaSy7RBui87/hAqYKFLH/Y5XeEe1A9j5jZPxVRG03r', '66c76b446bcb3002f4bebe35b74f7f7d4a3245190777e84273f02123a310d995']
 
   const expectNoSecrets = (text: string) => {
     for (const secret of SECRETS) expect(text, secret).not.toContain(secret)

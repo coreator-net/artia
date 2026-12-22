@@ -1,75 +1,106 @@
 /**
- * 受保護內容的密碼雜湊：加鹽的 scrypt，以 PHC 字串格式存放
+ * 受保護內容的密碼雜湊：ASP.NET Core Identity v3 格式（加鹽的 PBKDF2）
  *
- *   $scrypt$ln=<log2 N>,r=<區塊大小>,p=<平行度>$<鹽，base64 無補位>$<雜湊，base64 無補位>
+ * Arthub 在作者設定密碼時，就用 Identity 的 PasswordHasher 雜湊並存進資料庫
+ * （backend Coreator.ServiceCore/Security/IdentityPasswordHasher.cs），
+ * 產生 front matter 時原樣寫進 passwordHash。artia 照同一個格式驗證，兩邊不必另訂格式。
  *
- * 例：$scrypt$ln=15,r=8,p=1$c2FsdHNhbHRzYWx0c2FsdA$...
- * Arthub 產生 front matter 的 passwordHash 時要用同一個格式（見 README「密碼保護內容」）。
- * 舊的「沒加鹽的 SHA-256 十六進位」不再接受：那種頁面會維持上鎖，建置時會警告。
+ * base64 解開後的位元組（整數一律 big-endian uint32）：
+ *
+ *   [0]       0x01                     格式版本 v3
+ *   [1..4]    PRF                      0 = HMAC-SHA1、1 = HMAC-SHA256、2 = HMAC-SHA512
+ *   [5..8]    迭代次數
+ *   [9..12]   鹽的長度
+ *   [13..]    鹽，接著是衍生出的子金鑰（剩下的全部）
+ *
+ * 密碼以 UTF-8 編碼、不做 Unicode 正規化（.NET 端也不做；兩邊必須一致）。
+ * v2（0x00，固定 1000 次 PBKDF2-SHA1）、HMAC-SHA1、迭代次數或長度超出範圍的一律不接受：
+ * 那種頁面會維持上鎖，建置時會警告。
  */
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual, type ScryptOptions } from 'node:crypto'
+import { pbkdf2 as pbkdf2Callback, randomBytes, timingSafeEqual } from 'node:crypto'
 
-const scrypt = (password: string, salt: Buffer, keyLength: number, options: ScryptOptions) =>
+const pbkdf2 = (password: string, salt: Buffer, iterations: number, keyLength: number, digest: string) =>
   new Promise<Buffer>((resolve, reject) => {
-    scryptCallback(password, salt, keyLength, options, (error, key) => (error ? reject(error) : resolve(key)))
+    pbkdf2Callback(Buffer.from(password, 'utf8'), salt, iterations, keyLength, digest, (error, key) =>
+      error ? reject(error) : resolve(key),
+    )
   })
 
-export interface ScryptHash {
-  /** log2(N) */
-  ln: number
-  r: number
-  p: number
+const FORMAT_V3 = 0x01
+const HEADER_LENGTH = 13
+
+/** Identity 的 KeyDerivationPrf 列舉值 → Node 的摘要名稱；SHA1 太弱，不接受 */
+const PRF_DIGESTS: Readonly<Record<number, string>> = { 1: 'sha256', 2: 'sha512' }
+const DIGEST_PRFS: Readonly<Record<string, number>> = { sha256: 1, sha512: 2 }
+
+/**
+ * 迭代次數的範圍：下限擋掉太弱的雜湊，上限防止一份寫壞的內容讓每次驗證吃光 CPU。
+ * .NET 8 的預設是 100,000（HMAC-SHA512）。
+ */
+const MIN_ITERATIONS = 10_000
+const MAX_ITERATIONS = 2_000_000
+const MIN_SALT_BYTES = 16
+const MAX_SALT_BYTES = 64
+const MIN_SUBKEY_BYTES = 32
+const MAX_SUBKEY_BYTES = 64
+
+export interface IdentityV3Hash {
+  digest: string
+  iterations: number
   salt: Buffer
-  hash: Buffer
+  subkey: Buffer
 }
 
-/** 參數上限：防止一份寫壞的內容讓每次驗證吃光記憶體或 CPU */
-const MAX_LN = 20
-const MAX_R = 16
-const MAX_P = 4
+const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
 
-const PHC_PATTERN = /^\$scrypt\$ln=(\d+),r=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/
+/** 解析 Identity v3 雜湊；不是本格式、或參數超出範圍時回傳 null */
+export function parseContentPasswordHash(value: string): IdentityV3Hash | null {
+  const text = value.trim()
+  if (!BASE64_PATTERN.test(text)) return null
+  const bytes = Buffer.from(text, 'base64')
+  if (bytes.length < HEADER_LENGTH || bytes[0] !== FORMAT_V3) return null
 
-/** 解析 PHC 字串；不是本格式、或參數超出範圍時回傳 null */
-export function parseScryptHash(value: string): ScryptHash | null {
-  const match = PHC_PATTERN.exec(value.trim())
-  if (!match) return null
-  const [, ln, r, p, salt, hash] = match
-  const parsed = {
-    ln: Number(ln),
-    r: Number(r),
-    p: Number(p),
-    salt: Buffer.from(salt!, 'base64'),
-    hash: Buffer.from(hash!, 'base64'),
+  const digest = PRF_DIGESTS[bytes.readUInt32BE(1)]
+  const iterations = bytes.readUInt32BE(5)
+  const saltLength = bytes.readUInt32BE(9)
+  if (!digest) return null
+  if (iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) return null
+  if (saltLength < MIN_SALT_BYTES || saltLength > MAX_SALT_BYTES) return null
+
+  const subkeyLength = bytes.length - HEADER_LENGTH - saltLength
+  if (subkeyLength < MIN_SUBKEY_BYTES || subkeyLength > MAX_SUBKEY_BYTES) return null
+
+  return {
+    digest,
+    iterations,
+    salt: bytes.subarray(HEADER_LENGTH, HEADER_LENGTH + saltLength),
+    subkey: bytes.subarray(HEADER_LENGTH + saltLength),
   }
-  if (parsed.ln < 1 || parsed.ln > MAX_LN || parsed.r < 1 || parsed.r > MAX_R || parsed.p < 1 || parsed.p > MAX_P) return null
-  if (parsed.salt.length < 8 || parsed.hash.length < 16) return null
-  return parsed
 }
 
-const scryptOptions = ({ ln, r, p }: Pick<ScryptHash, 'ln' | 'r' | 'p'>): ScryptOptions => ({
-  N: 2 ** ln,
-  r,
-  p,
-  // 預設 maxmem 是 32 MiB，ln=15、r=8 剛好超過；依參數給足
-  maxmem: 256 * 2 ** ln * r + 1024 * 1024,
-})
-
-const toB64 = (buffer: Buffer) => buffer.toString('base64').replace(/=+$/, '')
-
-/** 產生密碼雜湊（Arthub 端用同樣的演算法；這裡給測試與工具使用） */
+/**
+ * 產生 Identity v3 雜湊（正式的雜湊由 Arthub 產生；這裡給測試與測試站的固定資料使用）。
+ * 預設值跟 .NET 8 的 PasswordHasher 相同：HMAC-SHA512、100,000 次、16 bytes 鹽、32 bytes 子金鑰。
+ */
 export async function hashContentPassword(
   password: string,
-  { ln = 15, r = 8, p = 1, salt = randomBytes(16) }: Partial<Pick<ScryptHash, 'ln' | 'r' | 'p' | 'salt'>> = {},
+  { digest = 'sha512', iterations = 100_000, salt = randomBytes(16) }: Partial<Pick<IdentityV3Hash, 'digest' | 'iterations' | 'salt'>> = {},
 ): Promise<string> {
-  const hash = await scrypt(password.normalize('NFC'), salt, 32, scryptOptions({ ln, r, p }))
-  return `$scrypt$ln=${ln},r=${r},p=${p}$${toB64(salt)}$${toB64(hash)}`
+  const prf = DIGEST_PRFS[digest]
+  if (prf === undefined) throw new Error(`不支援的摘要演算法：${digest}`)
+  const subkey = await pbkdf2(password, salt, iterations, 32, digest)
+  const header = Buffer.alloc(HEADER_LENGTH)
+  header[0] = FORMAT_V3
+  header.writeUInt32BE(prf, 1)
+  header.writeUInt32BE(iterations, 5)
+  header.writeUInt32BE(salt.length, 9)
+  return Buffer.concat([header, salt, subkey]).toString('base64')
 }
 
 /** 以固定時間比較；雜湊格式不對時一律不符（受保護內容維持上鎖） */
 export async function verifyContentPassword(password: string, stored: string): Promise<boolean> {
-  const parsed = parseScryptHash(stored)
+  const parsed = parseContentPasswordHash(stored)
   if (!parsed) return false
-  const actual = await scrypt(password.normalize('NFC'), parsed.salt, parsed.hash.length, scryptOptions(parsed))
-  return actual.length === parsed.hash.length && timingSafeEqual(actual, parsed.hash)
+  const actual = await pbkdf2(password, parsed.salt, parsed.iterations, parsed.subkey.length, parsed.digest)
+  return timingSafeEqual(actual, parsed.subkey)
 }

@@ -19,7 +19,7 @@ const write = (relativePath: string, text: string | Buffer) => {
   writeFileSync(file, text)
 }
 
-const HASH = '$scrypt$ln=12,r=8,p=1$YXJ0aWEtZml4dHVyZS1zYWx0$E9ze4ipth/Uspnf8PAL3+us1zPLMG8DNfgZfsCY19UI'
+const HASH = 'AQAAAAIAACcQAAAAEmFydGlhLWZpeHR1cmUtc2FsdKNaSy7RBui87/hAqYKFLH/Y5XeEe1A9j5jZPxVRG03r'
 
 beforeEach(() => {
   contentDir = mkdtempSync(path.join(tmpdir(), 'artia-library-'))
