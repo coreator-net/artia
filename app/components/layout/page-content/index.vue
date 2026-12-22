@@ -58,6 +58,9 @@ const siblings = computed(() => sortContentItems(siblingList.value, { filterPage
 // 密碼驗證成功：直接換掉共用的頁面資料，目錄（TOC）也會跟著拿到內文
 const showPasswordPrompt = computed(() => Boolean(page.value?._passwordRequired))
 
+// 內文區：左右滑動換頁只在這裡生效
+const contentArea = useTemplateRef<HTMLElement>('contentArea')
+
 const handleAuthenticated = (content: ContentPageResponse) => {
   page.value = content
 }
@@ -86,21 +89,23 @@ const isPageContent = computed(() => {
       />
       
       <!-- 顯示內容 -->
-      <ContentRenderer
-        v-else
-        :value="page"
-        :class="[themeT('content-renderer'), 'prose prose-lg max-w-none']"
-      >
-        <template #empty>
-          <p>{{ t('page.empty') }}</p>
-        </template>
-      </ContentRenderer>
+      <div v-else ref="contentArea">
+        <ContentRenderer
+          :value="page"
+          :class="[themeT('content-renderer'), 'prose prose-lg max-w-none']"
+        >
+          <template #empty>
+            <p>{{ t('page.empty') }}</p>
+          </template>
+        </ContentRenderer>
+      </div>
       
       <!-- 前後頁導覽（僅 page 類型顯示） -->
       <LayoutPageContentNavigation
         v-if="isPageContent"
         :siblings="siblings"
         :current-path="page.path"
+        :swipe-area="contentArea"
       />
     </section>
   </article>

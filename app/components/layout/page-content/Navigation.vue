@@ -2,7 +2,9 @@
 /**
  * PageNavigation - 頁面導覽元件
  * 顯示上一頁、下一頁以及頁碼選擇器
+ * 傳入 swipeArea（內文區）時，在內文區左右滑動可以換頁
  */
+import { startsInHorizontalScroller, swipeDirection, type SwipePoint } from '~/utils/swipe'
 
 interface ContentPage {
   path?: string
@@ -14,6 +16,8 @@ interface ContentPage {
 interface Props {
   siblings: ContentPage[]
   currentPath: string
+  /** 接受滑動換頁的區域（內文）；沒有就不啟用滑動 */
+  swipeArea?: HTMLElement | null
 }
 
 const props = defineProps<Props>()
@@ -23,46 +27,45 @@ const router = useRouter()
 // 滑動換頁時要補語系前綴（連結本身用 NuxtLinkLocale）
 const localePath = useLocalePath()
 
-// 滑動手勢處理
-const touchStartX = ref(0)
-const touchEndX = ref(0)
+// 滑動手勢：只聽內文區，起點不算數的情況（多指縮放、表格與程式碼裡）直接放棄這次手勢
+let touchStart: SwipePoint | null = null
 
 const handleTouchStart = (e: TouchEvent) => {
-  touchStartX.value = e.changedTouches[0]?.screenX ?? 0
+  const touch = e.touches[0]
+  if (!touch || e.touches.length > 1 || startsInHorizontalScroller(e.target, props.swipeArea)) {
+    touchStart = null
+    return
+  }
+  touchStart = { x: touch.clientX, y: touch.clientY }
 }
 
 const handleTouchEnd = (e: TouchEvent) => {
-  touchEndX.value = e.changedTouches[0]?.screenX ?? 0
-  handleSwipe()
-}
+  const touch = e.changedTouches[0]
+  const start = touchStart
+  touchStart = null
+  if (!start || !touch) return
 
-const handleSwipe = () => {
-  const diff = touchStartX.value - touchEndX.value
-  const threshold = 50 // 最小滑動距離
-  
-  if (Math.abs(diff) < threshold) return
-  
-  if (diff > 0) {
-    // 左滑 -> 下一頁
-    if (nextPage.value?.path) {
-      router.push(localePath(nextPage.value.path))
-    }
-  } else {
-    // 右滑 -> 上一頁
-    if (prevPage.value?.path) {
-      router.push(localePath(prevPage.value.path))
-    }
+  const direction = swipeDirection(start, { x: touch.clientX, y: touch.clientY })
+  const target = direction === 'next' ? nextPage.value : direction === 'prev' ? prevPage.value : null
+  if (target?.path) {
+    router.push(localePath(target.path))
   }
 }
 
-onMounted(() => {
-  document.addEventListener('touchstart', handleTouchStart)
-  document.addEventListener('touchend', handleTouchEnd)
-})
+watch(
+  () => props.swipeArea,
+  (area, previous) => {
+    previous?.removeEventListener('touchstart', handleTouchStart)
+    previous?.removeEventListener('touchend', handleTouchEnd)
+    area?.addEventListener('touchstart', handleTouchStart, { passive: true })
+    area?.addEventListener('touchend', handleTouchEnd, { passive: true })
+  },
+  { immediate: true },
+)
 
-onUnmounted(() => {
-  document.removeEventListener('touchstart', handleTouchStart)
-  document.removeEventListener('touchend', handleTouchEnd)
+onBeforeUnmount(() => {
+  props.swipeArea?.removeEventListener('touchstart', handleTouchStart)
+  props.swipeArea?.removeEventListener('touchend', handleTouchEnd)
 })
 
 // 計算當前頁索引
