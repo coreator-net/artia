@@ -6,12 +6,30 @@
 import type { ContentCollectionItem } from '@nuxt/content'
 import type { ContentPageResponse } from '#shared/types/content'
 import { sortContentItems } from '~/utils/contentSort'
+import { contentLanguage, contentPageDescription, contentPageTitle } from '~/utils/contentSeo'
 
 const { t: themeT } = useTheme()
-const { t } = useI18n()
+const { t, locales } = useI18n()
+const site = useSiteConfig()
 
 // 頁面內容：與目錄（TOC）共用同一份資料
 const { data: page, error } = await useContentPage()
+
+// SEO：標題「頁名 – 站名」、該頁的描述（受保護頁不帶描述，沿用全站預設）
+const siteName = computed(() => site.site.name || t('site.name'))
+const seoTitle = computed(() => contentPageTitle(page.value, siteName.value))
+const seoDescription = computed(() => contentPageDescription(page.value))
+useSeoMeta({
+  title: seoTitle,
+  ogTitle: seoTitle,
+  twitterTitle: seoTitle,
+  description: seoDescription,
+  ogDescription: seoDescription,
+  twitterDescription: seoDescription,
+})
+
+// 內容本身的語言（內容只有一份，以站台語系 site.locale 寫成）
+const articleLang = computed(() => contentLanguage(locales.value, site.site.locale))
 
 // 同一本書（bookCode）或同一資料夾（dir）的頁面，用於排序與前後頁導覽
 const siblingFilter = computed(() => {
@@ -51,7 +69,7 @@ const isPageContent = computed(() => {
 </script>
 
 <template>
-  <article :class="themeT('page-article')">
+  <article :class="themeT('page-article')" :lang="articleLang">
     <!-- 伺服器的錯誤訊息是給開發者看的英文，讀者只看到翻譯過的說明 -->
     <section v-if="error" role="alert">
       <p>{{ t('page.error') }}</p>

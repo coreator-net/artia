@@ -257,6 +257,34 @@ describe('頁面主體（LayoutPageContent）', () => {
     expect(toc.find('nav a').text()).toBe('秘密標題')
   })
 
+  it('SEO：標題是「頁名 – 站名」、描述是該頁的描述；<article> 標上內容的語言', async () => {
+    fetchMock.mockResolvedValueOnce({ ...unlockedPage, _protected: undefined, description: '第一章的摘要' })
+    queryCollectionMock.mockReturnValue(siblingsBuilder([]))
+
+    const page = await mountSuspended(PageContent)
+
+    await vi.waitFor(() => expect(document.title).toBe('第一章 – Artia'))
+    await vi.waitFor(() => expect(document.head.innerHTML).toContain('第一章的摘要'))
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('第一章的摘要')
+    expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe('第一章 – Artia')
+    // 測試站預設語系是 zh-TW；在 /en/… 底下內容仍是中文
+    expect(page.find('article').attributes('lang')).toBe('zh-TW')
+  })
+
+  it('SEO：受保護頁面有標題但不帶該頁的描述', async () => {
+    fetchMock.mockResolvedValueOnce({ ...lockedPage, description: '不該外流的摘要' })
+    queryCollectionMock.mockReturnValue(siblingsBuilder([]))
+
+    await mountSuspended(PageContent)
+
+    await vi.waitFor(() => expect(document.title).toBe('第一章 – Artia'))
+    // 同一組 useSeoMeta 的 og:title 已經出現，代表這組標籤都已寫進 <head>
+    await vi.waitFor(() => expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe('第一章 – Artia'))
+    const descriptions = [...document.querySelectorAll('meta[name="description"], meta[property="og:description"]')]
+      .map(m => m.getAttribute('content'))
+    expect(descriptions).not.toContain('不該外流的摘要')
+  })
+
   it('受保護頁面把作者設的密碼提示交給密碼框', async () => {
     fetchMock.mockResolvedValueOnce({ ...lockedPage, passwordHint: '生日' })
     queryCollectionMock.mockReturnValue(siblingsBuilder([]))
