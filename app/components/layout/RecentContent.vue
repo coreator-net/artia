@@ -157,17 +157,6 @@ const loadMore = () => {
   })
 }
 
-/**
- * 簡單解析 Markdown 為 HTML（僅處理基本格式）
- */
-const parseSimpleMarkdown = (text: string): string => {
-  if (!text) return ''
-  return text
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/\n/g, '<br>')
-}
 
 // 當搜尋條件變化時，重置列表滾動位置
 watch(searchQuery, () => {
@@ -240,10 +229,10 @@ watch(searchQuery, () => {
                 : ''
             }}</time>
           </div>
-          <p 
-            :class="themeT('recent-item-desc')" 
-            v-html="parseSimpleMarkdown(page.description) || t('content.clickForMore')"
-          ></p>
+          <p :class="themeT('recent-item-desc')">
+            <SimpleMarkdown v-if="page.description" :text="page.description" />
+            <template v-else>{{ t('content.clickForMore') }}</template>
+          </p>
         </NuxtLinkLocale>
       </li>
     </ul>

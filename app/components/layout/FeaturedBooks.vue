@@ -46,17 +46,6 @@ const booksWithFirstPage = computed(() =>
   }))
 )
 
-/**
- * 簡單解析 Markdown 為 HTML（僅處理基本格式）
- */
-const parseSimpleMarkdown = (text: string): string => {
-  if (!text) return ''
-  return text
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/\n/g, '<br>')
-}
 </script>
 
 <template>
@@ -79,10 +68,10 @@ const parseSimpleMarkdown = (text: string): string => {
               }}</time>
             </hgroup>
           </figure>
-          <p 
-            :class="themeT('card-desc')" 
-            v-html="parseSimpleMarkdown(book.description) || t('content.clickForDetails')"
-          ></p>
+          <p :class="themeT('card-desc')">
+            <SimpleMarkdown v-if="book.description" :text="book.description" />
+            <template v-else>{{ t('content.clickForDetails') }}</template>
+          </p>
         </NuxtLinkLocale>
       </li>
     </ul>
