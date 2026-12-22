@@ -8,7 +8,7 @@ import { findFirstPagePath } from '~/utils/contentTree'
 const { home } = useSiteConfig()
 const text = useSiteText()
 const { t: themeT } = useTheme()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 // 精選書籍代碼（site.config.json 的 home.featuredBookCodes）
 const featuredBookCodes = computed(() => home.featuredBookCodes)
@@ -61,11 +61,7 @@ const booksWithFirstPage = computed(() =>
             </figcaption>
             <hgroup>
               <h3 :class="themeT('card-title')">{{ book.title }}</h3>
-              <time :class="themeT('card-meta')">{{
-                book.modifyTime
-                  ? new Date(book.modifyTime).toLocaleDateString(locale === 'zh-TW' ? 'zh-TW' : 'en-US')
-                  : ''
-              }}</time>
+              <LocalTime v-if="book.modifyTime" :class="themeT('card-meta')" :datetime="book.modifyTime" />
             </hgroup>
           </figure>
           <p :class="themeT('card-desc')">

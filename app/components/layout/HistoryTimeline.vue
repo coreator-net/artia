@@ -3,6 +3,8 @@
  * LayoutHistoryTimeline - 歷史記錄時間線
  * 顯示頁面的歷史修改記錄
  */
+import { relativeTime } from '~/utils/dateTime'
+
 const { t: themeT } = useTheme()
 const { t } = useI18n()
 // 取得當前頁面的歷史記錄（與頁面主體共用同一份內容）
@@ -10,40 +12,28 @@ const { data: page } = await useContentPage()
 // 上鎖頁的摘要沒有歷史紀錄（commit 訊息可能透露內文），解鎖後才有
 const historyRecords = computed(() => (page.value && !page.value._passwordRequired ? page.value.historyRecords ?? [] : []))
 
-// 格式化時間
-const formatTime = (isoTime: string): string => {
-  try {
-    const date = new Date(isoTime)
-    const locale = t('date.locale') || 'zh-TW'
-    return date.toLocaleDateString(locale, {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  } catch {
-    return isoTime
-  }
-}
+// 相對時間（今天、3 天前…）取決於「現在」，SSR 與 client 的「現在」不同，所以只在掛載後顯示
+const now = ref<Date | null>(null)
+onMounted(() => {
+  now.value = new Date()
+})
 
-// 格式化相對時間
+const RELATIVE_KEYS = {
+  today: 'history.today',
+  yesterday: 'history.yesterday',
+  days: 'history.daysAgo',
+  weeks: 'history.weeksAgo',
+  months: 'history.monthsAgo',
+  years: 'history.yearsAgo',
+} as const
+
 const formatRelativeTime = (isoTime: string): string => {
-  try {
-    const date = new Date(isoTime)
-    const now = new Date()
-    const diffMs = now.getTime() - date.getTime()
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
-    
-    if (diffDays === 0) return t('history.today')
-    if (diffDays === 1) return t('history.yesterday')
-    if (diffDays < 7) return t('history.daysAgo', { count: diffDays })
-    if (diffDays < 30) return t('history.weeksAgo', { count: Math.floor(diffDays / 7) })
-    if (diffDays < 365) return t('history.monthsAgo', { count: Math.floor(diffDays / 30) })
-    return t('history.yearsAgo', { count: Math.floor(diffDays / 365) })
-  } catch {
-    return ''
-  }
+  if (!now.value) return ''
+  const relative = relativeTime(isoTime, now.value)
+  if (!relative) return ''
+  return 'count' in relative
+    ? t(RELATIVE_KEYS[relative.unit], { count: relative.count })
+    : t(RELATIVE_KEYS[relative.unit])
 }
 </script>
 
@@ -66,12 +56,10 @@ const formatRelativeTime = (isoTime: string): string => {
         <div :class="themeT('sidebar-history-content')">
           <div :class="themeT('sidebar-history-header')">
             <span :class="themeT('sidebar-history-author')">{{ record.name }}</span>
-            <span :class="themeT('sidebar-history-time')" :title="formatTime(record.recordTime)">
-              {{ formatRelativeTime(record.recordTime) }}
-            </span>
+            <span :class="themeT('sidebar-history-time')">{{ formatRelativeTime(record.recordTime) }}</span>
           </div>
           <p :class="themeT('sidebar-history-commit')">{{ record.commit }}</p>
-          <time :class="themeT('sidebar-history-datetime')">{{ formatTime(record.recordTime) }}</time>
+          <LocalTime :class="themeT('sidebar-history-datetime')" :datetime="record.recordTime" with-time />
         </div>
       </div>
     </div>

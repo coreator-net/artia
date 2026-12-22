@@ -81,9 +81,6 @@
     "monthsAgo": "{count} months ago",
     "yearsAgo": "{count} years ago"
   },
-  "date": {
-    "locale": "en-US"
-  },
   "contact": {
     "title": "Contact Us",
     "subtitle": "Have questions or suggestions? Feel free to reach out.",

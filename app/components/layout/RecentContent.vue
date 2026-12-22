@@ -8,7 +8,7 @@ import { chapterDisplayTitles } from '~/utils/contentTree'
  */
 const { home } = useSiteConfig()
 const { t: themeT } = useTheme()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const searchInputId = useId()
 
 // ========== 搜尋相關 ==========
@@ -229,11 +229,7 @@ watch(searchQuery, () => {
         <NuxtLinkLocale :to="page.path" :class="themeT('recent-item')">
           <div :class="themeT('recent-item-header')">
             <h3 :class="themeT('recent-item-title')">{{ displayTitle(page) }}</h3>
-            <time :class="themeT('recent-item-time')">{{ 
-              page.modifyTime 
-                ? new Date(page.modifyTime).toLocaleDateString(locale === 'zh-TW' ? 'zh-TW' : 'en-US')
-                : ''
-            }}</time>
+            <LocalTime v-if="page.modifyTime" :class="themeT('recent-item-time')" :datetime="page.modifyTime" />
           </div>
           <p :class="themeT('recent-item-desc')">
             <SimpleMarkdown v-if="page.description" :text="page.description" />
