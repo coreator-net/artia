@@ -6,15 +6,15 @@
 
 ## ✨ 特色功能
 
-- 📝 **Markdown 內容管理** - 使用 Nuxt Content 輕鬆管理作品內容
+- 📝 **Markdown 內容管理** - 使用 Nuxt Content 管理由 Arthub 產生的作品內容
+- ⚙️ **一份設定檔** - 所有可公開的網站設定都在 `site.config.json`，建置時依 JSON Schema 驗證
+- 🌐 **多語系** - 介面支援繁體中文與英文；首頁、標語、作者簡介等文字設定可以依語系分開寫
 - 🎨 **主題系統** - 模組化的主題設計，輕鬆自訂外觀
-- 🔒 **密碼保護** - 支援內容密碼保護功能
-- 📱 **響應式設計** - 完美支援桌面與行動裝置
-- 🐳 **Docker 部署** - 一鍵部署到任何支援 Docker 的環境
-- 🖼️ **資產管理** - 內建圖片和媒體檔案管理
-- 📊 **Google 整合** - 內建 GA4、Search Console、AdSense 支援
-- 💬 **評論系統** - 支援 Giscus、Disqus 等評論功能
-- 🔗 **社群整合** - 輕鬆連結各大社群平台
+- 🔒 **密碼保護** - 單篇內容可設密碼（Arthub 寫入 front matter 的 `passwordHash`）
+- 📱 **響應式設計** - 支援桌面與行動裝置
+- 🐳 **Docker 部署** - 多階段建置，部署到任何支援 Docker 的環境
+- 🖼️ **資產管理** - 內文圖片與 Markdown 放在同一個資料夾即可
+- 📊 **Google 整合** - 內建 GA4、Google Tag Manager、Search Console、AdSense
 
 ## 🚀 快速開始
 
@@ -30,7 +30,12 @@
 # 安裝依賴
 npm install
 
-# 複製環境變數範本
+# 網站設定：repo 內的 site.config.json 是預設值，直接改它即可
+# （想從完整範例開始：cp site.config.example.json site.config.json）
+
+# 放內容：把 Arthub 的輸出放進 content/（這個資料夾不進版控）
+
+# 只有要測試聯絡表單時才需要：複製環境變數範本並填入 SMTP 等機密
 cp .env.example .env
 
 # 啟動開發伺服器
@@ -45,92 +50,184 @@ npm run preview
 
 開發伺服器會在 `http://localhost:3000` 啟動。
 
-## ⚙️ 環境變數設定
+## ⚙️ 網站設定（site.config.json）
 
-所有設定都透過 `.env` 檔案管理。複製 `.env.example` 為 `.env` 並依需求修改。
+所有**可公開**的網站設定（站名、主題、版面、首頁文字、SEO、Google 服務…）都寫在 repo 根目錄的 `site.config.json`。之後 Arthub 的「我的 Artia」頁會產生這份檔案。
 
-### 基本設定
+- **格式的正本**是 `site.config.schema.json`（JSON Schema draft 2020-12），每個欄位的型別、預設值、格式與說明都在裡面。
+- `site.config.json` 第一行的 `"$schema": "./site.config.schema.json"` 讓 VS Code 等編輯器自動補全欄位、顯示說明、標出錯誤。
+- `site.config.example.json` 是每個欄位都填了示範值的範例，可以複製過來改。
+- **建置時驗證**：`npm run dev`／`npm run build`（含 Docker 建置）一開始就讀這份檔案並驗證，驗不過建置直接失敗，錯誤逐條列出欄位路徑。沒寫的欄位用 schema 的預設值補上。
+- **不讀環境變數**：舊版用來放公開設定的環境變數已全部不再讀取，設了也沒有作用。從舊設定搬家請看 [docs/CONFIGURATION.md](docs/CONFIGURATION.md) 的對照表。
+- **不要放機密**：這個 repo 是公開的。schema 不允許多餘的欄位，把密碼之類的東西寫進來會直接驗證失敗。
 
-| 變數 | 說明 | 預設值 |
-|------|------|--------|
-| `NUXT_PUBLIC_THEME` | 主題名稱 | `classic` |
-| `NUXT_PUBLIC_SITE_NAME` | 網站名稱 | `Artia` |
-| `NUXT_PUBLIC_SITE_TITLE` | 網站標題 | `歡迎來到 Artia` |
-| `NUXT_PUBLIC_SITE_DESCRIPTION` | 網站描述 | - |
-| `NUXT_PUBLIC_SITE_URL` | 網站網址（用於 SEO） | - |
-| `NUXT_PUBLIC_DEFAULT_LOCALE` | 預設語系（`zh-TW` 或 `en`）。預設語系的網址不帶前綴，另一個語系加前綴（例如 `/en/…`） | `zh-TW` |
+驗證失敗時長這樣（開頭是設定檔的完整路徑）：
 
-### 作者設定
+```
+/app/site.config.json 有 3 個問題：
+  - site.name：必填，但沒有這個欄位
+  - theme.name：只能是 "classic"、"dark" 其中之一
+  - analytics.ga4Id：格式不對（要符合 (?:^$)|(?:^G-[A-Z0-9]{4,}$)）
+```
 
-| 變數 | 說明 |
+### 可分語系的欄位
+
+下表標「可分語系」的欄位可以寫成：
+
+- 一個字串：各語系共用，例如 `"slogan": "寫故事的地方。"`
+- 依語系分開寫：`"slogan": { "zh-TW": "寫故事的地方。", "en": "Where stories are written." }`
+
+物件裡缺的語系先用 `site.locale`（預設語系）那一個，再沒有就用任一個有寫的。目前語系只有 `zh-TW`、`en` 兩種。
+
+### 欄位一覽
+
+`version` 與 `site.name` 必填，其他都可以省略（用預設值）。
+
+**最上層**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `$schema` | 字串 | － | 給編輯器找格式說明用，Artia 不讀 |
+| `version` | `1` | （必填） | 格式版本，目前只能是 `1` |
+
+**`site` 網站基本資訊**（整個物件必填）
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `site.name` | 字串，1～60 字 | （必填） | 站名：`<title>`、`og:site_name`、頁首 Logo、頁尾 |
+| `site.slogan` | 可分語系，120 字內 | `""` | 頁尾站名下方的標語 |
+| `site.description` | 可分語系，300 字內 | `""` | `<meta name="description">`、`og:description`、`twitter:description`；空的就不輸出 |
+| `site.url` | `http(s)://` 網址或空字串 | `""` | 正式網址。有設才輸出 canonical、`og:url`、hreflang（見下方說明） |
+| `site.locale` | `zh-TW`／`en` | `zh-TW` | 預設語系：網址不帶前綴；另一個語系帶前綴（例如 `/en/…`） |
+| `site.copyright` | 可分語系，120 字內 | `""` | 頁尾的版權文字 |
+
+**`theme` 主題**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `theme.name` | `classic`／`dark` | `classic` | 主題（`app/assets/css/theme-*.css`） |
+
+**`author` 作者區塊**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `author.name` | 字串，60 字內 | `""` | 作者名字；沒有頭像時取第一個字當頭像 |
+| `author.bio` | 可分語系，300 字內 | `""` | 作者簡介 |
+| `author.avatar` | 完整網址或 `/` 開頭的站內路徑 | `""` | 頭像（例如 `/avatar.png`，放在 `public/`） |
+
+**`contact` 聯絡表單**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `contact.enabled` | 布林 | `false` | 開放聯絡表單；信寄去哪、用哪個帳號寄由環境變數決定（見下一節） |
+| `contact.fromName` | 字串，60 字內 | `Contact Form` | 寄出的信的寄件者名稱 |
+| `contact.subjectPrefix` | 字串，40 字內 | `[Contact]` | 寄出的信的主旨前綴 |
+
+**`hero` 首頁主視覺**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `hero.title` | 可分語系，80 字內 | `""` | 主視覺標題 |
+| `hero.description` | 可分語系，300 字內 | `""` | 主視覺說明 |
+| `hero.primary.label` | 可分語系，30 字內 | `""` | 主要按鈕的文字 |
+| `hero.primary.to` | 站內路徑或完整網址 | `""` | 主要按鈕的連結 |
+| `hero.secondary.label` | 可分語系，30 字內 | `""` | 次要按鈕的文字 |
+| `hero.secondary.to` | 站內路徑或完整網址 | `""` | 次要按鈕的連結 |
+
+按鈕要 `label` 和 `to` 都有才顯示。`to` 寫站內路徑（`/contact`）會自動加上目前語系的前綴；寫完整網址（`https://…`）就直接連過去。
+
+**`home` 首頁內容**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `home.featuredTitle` | 可分語系，60 字內 | `""` | 精選作品區塊的標題；空的用語系檔的預設字 |
+| `home.featuredBookCodes` | 字串陣列（不可重複） | `[]` | 精選哪幾本書（front matter 的 `bookCode`），照陣列順序；空的就顯示最近更新的書 |
+| `home.recentLimit` | 整數 1～50 | `3` | 最新內容一頁顯示幾筆 |
+
+**`navigation` 作品導覽**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `navigation.root` | `/` 開頭的路徑或空字串 | `""` | 作品導覽從哪個資料夾開始（例如 `/content`）；空的是全部 |
+| `navigation.title` | 可分語系，40 字內 | `""` | 作品導覽的標題；空的用語系檔的預設字 |
+
+**`layout` 版面**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `layout.home` | 區塊陣列，最多 6 項 | 見 `site.config.json` | 首頁的區塊 |
+| `layout.read` | 區塊陣列，最多 5 項 | 見 `site.config.json` | 閱讀頁的區塊 |
+
+每個區塊是 `{ "kind": 區塊種類, "area": 位置, "visible": true }`：陣列順序就是顯示順序，`visible: false` 是先收著不顯示，同一頁同一種區塊只能出現一次。
+
+- 首頁的 `kind`：`hero`、`recent`、`featured`、`author`、`navigation`、`history`；`area`：`top`、`left`、`center`、`right`、`bottom`
+- 閱讀頁的 `kind`：`bookmenu`、`toc`、`history`、`author`、`navigation`；`area`：`top`、`left`、`right`、`bottom`（中間固定是文章本身，沒有 `center`）
+
+詳細說明與範例見 [docs/LAYOUT.md](docs/LAYOUT.md)。
+
+**`seo` 分享卡片**
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `seo.title` | 可分語系，70 字內 | `""` | 分享卡片的標題（`og:title`、`twitter:title`）；空的用站名 |
+| `seo.ogImage` | 完整網址或站內路徑 | `""` | 分享卡片的圖（`og:image`、`twitter:image`）；空的就不輸出 |
+| `seo.twitterCard` | `summary_large_image`／`summary`／`app`／`player` | `summary_large_image` | `twitter:card` 的種類 |
+
+**`analytics` Google 服務**（空的就不載入）
+
+| 欄位 | 型別 | 預設 | 用途 |
+|------|------|------|------|
+| `analytics.ga4Id` | `G-` 開頭 | `""` | Google Analytics 4 評估 ID |
+| `analytics.gtmId` | `GTM-` 開頭 | `""` | Google Tag Manager 容器 ID |
+| `analytics.searchConsoleVerification` | 英數字、`_`、`-`，100 字內 | `""` | `<meta name="google-site-verification">` 的 content |
+| `analytics.adsenseClient` | `ca-pub-` 加數字 | `""` | Google AdSense 發布商 ID（只載入 AdSense 程式） |
+
+### canonical 與多語系網址
+
+`site.url` 空著時不輸出 canonical、`og:url`、hreflang（相對網址的 canonical 沒有意義）。設了之後：
+
+- **內容頁**（`content/` 產生的頁面）：內容只有一種語言，canonical 與 `og:url` 一律指向預設語系的網址，不輸出 hreflang。
+- **介面頁**（首頁、`/contact`）：每個語系各算一頁，canonical 指向自己，並列出各語系的 hreflang。
+
+## 🔐 留在環境變數的（機密與執行環境）
+
+以下不能進公開 repo，或屬於執行環境，所以留在環境變數，部署時帶入（Docker 用 `.env` 搭配 `env_file`，見 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)）。範本在 [.env.example](.env.example)。
+
+| 變數 | 用途 |
 |------|------|
-| `NUXT_PUBLIC_AUTHOR_NAME` | 作者名稱 |
-| `NUXT_PUBLIC_AUTHOR_BIO` | 作者簡介 |
-| `NUXT_PUBLIC_AUTHOR_AVATAR` | 作者頭像 URL |
+| `NUXT_MAIL_SMTP_HOST` | 寄聯絡表單信件用的 SMTP 主機 |
+| `NUXT_MAIL_SMTP_PORT` | SMTP 連接埠 |
+| `NUXT_MAIL_SMTP_USER` | SMTP 帳號 |
+| `NUXT_MAIL_SMTP_PASS` | SMTP 密碼（Gmail 請用應用程式密碼） |
+| `NUXT_MAIL_TO` | 聯絡表單的收件信箱 |
+| `NUXT_MAIL_FROM_EMAIL` | 寄件信箱 |
+| `HOST` | 伺服器監聽位址（Docker 映像預設 `0.0.0.0`） |
+| `PORT` | 伺服器埠號（預設 `3000`） |
+| `NODE_ENV` | 執行環境（Docker 映像預設 `production`） |
 
-### Google 服務
-
-| 變數 | 說明 | 格式範例 |
-|------|------|----------|
-| `NUXT_PUBLIC_GA_ID` | Google Analytics 4 Measurement ID | `G-XXXXXXXXXX` |
-| `NUXT_PUBLIC_GSC_VERIFICATION` | Google Search Console 驗證碼 | 驗證 meta 標籤內容 |
-| `NUXT_PUBLIC_ADSENSE_ID` | Google AdSense 發布商 ID | `ca-pub-XXXXXXXXXXXXXXXX` |
-| `NUXT_PUBLIC_ADSENSE_AUTO_ADS` | 是否啟用自動廣告 | `true` / `false` |
-| `NUXT_PUBLIC_GTM_ID` | Google Tag Manager 容器 ID | `GTM-XXXXXXX` |
-
-### SEO 設定
-
-| 變數 | 說明 |
-|------|------|
-| `NUXT_PUBLIC_OG_IMAGE` | Open Graph 預設圖片（社群分享時顯示） |
-| `NUXT_PUBLIC_TWITTER_CARD` | Twitter Card 類型（`summary` 或 `summary_large_image`） |
-
-### 社群媒體
-
-| 變數 | 平台 |
-|------|------|
-| `NUXT_PUBLIC_SOCIAL_TWITTER` | Twitter/X 網址 |
-| `NUXT_PUBLIC_SOCIAL_FACEBOOK` | Facebook 網址 |
-| `NUXT_PUBLIC_SOCIAL_INSTAGRAM` | Instagram 網址 |
-| `NUXT_PUBLIC_SOCIAL_GITHUB` | GitHub 網址 |
-| `NUXT_PUBLIC_SOCIAL_DISCORD` | Discord 邀請連結 |
-| `NUXT_PUBLIC_SOCIAL_YOUTUBE` | YouTube 頻道網址 |
-
-### 評論系統
-
-| 變數 | 說明 |
-|------|------|
-| `NUXT_PUBLIC_COMMENTS_ENABLED` | 是否啟用評論（`true` / `false`） |
-| `NUXT_PUBLIC_COMMENTS_PROVIDER` | 評論提供者（`giscus` / `disqus`） |
-
-#### Giscus 設定（GitHub Discussions）
-
-前往 [giscus.app](https://giscus.app) 取得以下設定：
-
-| 變數 | 說明 |
-|------|------|
-| `NUXT_PUBLIC_GISCUS_REPO` | GitHub 儲存庫（格式：`owner/repo`） |
-| `NUXT_PUBLIC_GISCUS_REPO_ID` | 儲存庫 ID |
-| `NUXT_PUBLIC_GISCUS_CATEGORY` | Discussion 分類名稱 |
-| `NUXT_PUBLIC_GISCUS_CATEGORY_ID` | 分類 ID |
-
-#### Disqus 設定
-
-| 變數 | 說明 |
-|------|------|
-| `NUXT_PUBLIC_DISQUS_SHORTNAME` | Disqus 網站短名稱 |
-
-完整的環境變數範例請參考 [.env.example](.env.example)。
+郵件設定從環境變數讀、在執行期帶入。只有 `contact.enabled` 為 `true` 時才會寄信。
 
 ## 🐳 Docker 部署
 
+建置前要先準備好兩樣東西，它們都會在 `docker build` 時被複製進映像並編進建置產物：
+
+1. **`site.config.json`**：在建置脈絡（repo 根目錄）裡，建置時驗證，驗不過建置失敗。
+2. **`content/`**：Arthub 的輸出。這個資料夾被 `.gitignore` 排除，乾淨的 clone 裡沒有，要先放好再建置。
+
+機密放 `.env`（從 `.env.example` 複製），**不會進 Docker 建置脈絡**，只在容器執行時帶入。改了 `site.config.json` 或 `content/` 要重新建置映像；改了 `.env` 只要重新啟動容器。
+
 ### 方式一：使用 Docker Compose（推薦）
+
+`production` 服務用 `env_file` 讀 `.env`。
 
 ```bash
 # 生產環境部署
 npm run docker:up
 # 或
 docker-compose up -d production
+
+# 改了 site.config.json 或 content/ 之後重新建置
+docker-compose up -d --build production
 
 # 停止服務
 npm run docker:down
@@ -151,10 +248,8 @@ npm run docker:build
 # 或
 docker build -t artia .
 
-# 執行容器
-npm run docker:run
-# 或
-docker run -p 3000:3000 artia
+# 執行容器（機密從 .env 帶入）
+docker run -p 3000:3000 --env-file .env artia
 ```
 
 ### 方式三：自訂部署
@@ -169,7 +264,7 @@ docker push your-registry.com/artia:v1.0.0
 
 # 在伺服器上執行
 docker pull your-registry.com/artia:v1.0.0
-docker run -d -p 80:3000 --name artia your-registry.com/artia:v1.0.0
+docker run -d -p 80:3000 --env-file .env --name artia your-registry.com/artia:v1.0.0
 ```
 
 ## 🎨 主題自訂
@@ -178,16 +273,19 @@ Artia 使用模組化的主題系統，所有樣式都收攏在 CSS 檔案中，
 
 ### 切換主題
 
-在 `.env` 檔案中設定主題：
+在 `site.config.json` 設定 `theme.name`，然後重新建置：
 
-```bash
-# 可選值：classic, dark（或自訂主題名稱）
-NUXT_PUBLIC_THEME="classic"
+```json
+{
+  "theme": { "name": "dark" }
+}
 ```
 
 目前內建主題：
 - `classic` - 經典淺色主題（預設）
 - `dark` - 深色主題
+
+schema 只允許這兩個值。新增主題除了寫 CSS，也要把名字加進 `site.config.schema.json` 的 `theme.name` enum，步驟見 [docs/THEMING.md](docs/THEMING.md)。
 
 ### 主題結構
 
@@ -196,7 +294,7 @@ NUXT_PUBLIC_THEME="classic"
 
 ### 快速自訂：修改 CSS 變數
 
-編輯 `assets/css/main.css` 中的 `:root` 變數：
+編輯 `app/assets/css/main.css` 中的 `:root` 變數：
 
 ```css
 :root {
@@ -247,7 +345,7 @@ NUXT_PUBLIC_THEME="classic"
 artia-{component}-{element?}-theme-classic
 ```
 
-在 `assets/css/main.css` 最後加入覆寫：
+在 `app/assets/css/main.css` 最後加入覆寫：
 
 ```css
 /* 自訂 Header 樣式 */
@@ -298,7 +396,10 @@ artia/
 ├── server/
 │   ├── api/                      # 內容 API（密碼保護）、聯絡表單
 │   └── utils/                    # 受保護內容、聯絡表單的判斷邏輯
-├── shared/types/                 # 前後端共用型別
+├── shared/
+│   ├── types/                    # 前後端共用型別（siteConfig.ts 是 site.config.json 的型別）
+│   └── utils/                    # 前後端共用的純函式（可分語系文字的解析）
+├── site-config/                  # 建置時讀 site.config.json：驗證、錯誤訊息、全站 <head>
 ├── modules/artia-content/        # 建置期處理 Arthub Markdown（front matter 轉換、換行、資產網址）
 ├── i18n/                         # i18n.config.ts 與 locales/
 ├── content/                      # Markdown 內容（由 Arthub 產生，不進版控）
@@ -306,8 +407,11 @@ artia/
 ├── test/
 │   ├── unit/                     # 純函式單元測試（node 環境）
 │   └── nuxt/                     # 元件與 composable 測試（Nuxt 環境）
-├── docs/                         # 主題、佈局文件
-├── .env.example                  # 環境變數範本
+├── docs/                         # 設定、佈局、主題、部署文件
+├── site.config.json              # 網站設定（可公開的部分）
+├── site.config.schema.json       # 網站設定的格式正本（JSON Schema）
+├── site.config.example.json      # 每個欄位都有示範值的範例
+├── .env.example                  # 環境變數範本（只有機密與執行環境）
 ├── Dockerfile                    # Docker 建置檔
 ├── docker-compose.yml            # Docker Compose 設定
 └── nuxt.config.ts                # Nuxt 設定
@@ -315,9 +419,9 @@ artia/
 
 ## 📝 內容管理
 
-### 新增內容
+內容由 Arthub 產生。`content/` 被 `.gitignore` 排除，**建置（含 Docker 建置）前要先把 Arthub 的輸出放進 `content/`**，內容會在建置時編進產物，改了內容要重新建置。
 
-在 `content/` 目錄下建立 Markdown 檔案：
+### Markdown 檔案
 
 ```markdown
 ---
@@ -330,18 +434,23 @@ description: 這是一篇作品介紹
 這裡是內容...
 ```
 
+Arthub 寫出的 front matter 還有 `_path`、`_dir`、`_draft`、`_id` 等系統欄位，以及 `type`、`bookCode`、`sortAnchor` 等自訂欄位，欄位定義見 `content.config.ts`。首頁的精選作品用的就是 `bookCode`。
+
 ### 密碼保護內容
 
-在 front matter 中加入 `password` 欄位：
+密碼由 Arthub 設定，寫進 front matter 的 `passwordHash`：密碼的 SHA-256 十六進位字串（不加鹽）。沒有全站共用的內容密碼。
 
 ```markdown
 ---
 title: 私密內容
-password: mysecretpassword
+passwordHash: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+passwordHint: 四個英文字母
 ---
 
 這是受保護的內容...
 ```
+
+`passwordHash` 空的或沒有這個欄位就不受保護。內容 API 不會把 `passwordHash` 回傳給瀏覽器。
 
 ### 目錄結構
 
@@ -360,8 +469,10 @@ content/
 
 ## 📖 文件
 
+- [設定參考](docs/CONFIGURATION.md) - `site.config.json` 的詳細說明、錯誤訊息、舊環境變數對照表
+- [佈局系統](docs/LAYOUT.md) - 頁面區域與區塊擺放
 - [主題自訂指南](docs/THEMING.md) - 主題系統與自訂樣式說明
-- [佈局系統](docs/LAYOUT.md) - 頁面區域配置與元件擺放
-- [設定參考](docs/CONFIGURATION.md) - 完整的環境變數與設定說明
-- [部署指南](docs/DEPLOYMENT.md) - Docker、Vercel、Netlify 等部署方式
-- [環境變數範本](.env.example) - 快速開始的設定範本
+- [部署指南](docs/DEPLOYMENT.md) - Docker 與其他部署方式
+- [版面元件開發指南](app/components/layout/README.md) - 新增版面區塊的步驟
+- [網站設定範例](site.config.example.json) - 每個欄位都有示範值
+- [環境變數範本](.env.example) - 機密與執行環境

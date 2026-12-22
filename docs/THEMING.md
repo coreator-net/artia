@@ -2,6 +2,36 @@
 
 Artia 使用模組化的主題系統，讓用戶可以輕鬆自訂網站外觀。
 
+## 切換主題
+
+在 `site.config.json` 設定 `theme.name`，然後重新建置：
+
+```json
+{
+  "theme": { "name": "dark" }
+}
+```
+
+內建主題：
+
+| `theme.name` | 檔案 | 說明 |
+|--------------|------|------|
+| `classic` | `app/assets/css/theme-classic.css` | 經典淺色主題（預設） |
+| `dark` | `app/assets/css/theme-dark.css` | 深色主題 |
+
+`site.config.schema.json` 的 `theme.name` 是列舉，只允許上面這兩個值，寫其他名字建置會失敗。新增主題時要同時改 schema，見[建立新主題](#建立新主題)。
+
+## 檔案結構
+
+```
+app/assets/css/
+├── main.css            # 入口：Tailwind、@import 各主題檔、全域 CSS 變數（:root）
+├── theme-classic.css   # classic 主題的元件樣式
+└── theme-dark.css      # dark 主題的元件樣式
+```
+
+所有主題檔都由 `main.css` 以 `@import` 引入、和 Tailwind 一起編譯（`nuxt.config.ts` 只引入 `main.css`），主題檔裡的 `@apply` 才能用 Tailwind 的工具類別。
+
 ## 命名規則
 
 所有主題 class 都遵循以下命名規則：
@@ -28,7 +58,7 @@ artia-{component}-{element?}-theme-{themeName}
 
 ### 方法一：修改 CSS 變數
 
-最簡單的方式是修改 `assets/css/main.css` 中的 CSS 變數：
+最簡單的方式是修改 `app/assets/css/main.css` 中的 CSS 變數：
 
 ```css
 :root {
@@ -47,14 +77,11 @@ artia-{component}-{element?}-theme-{themeName}
 
 ### 方法二：建立新主題
 
-1. 複製 `assets/css/main.css` 為 `assets/css/theme-{yourThemeName}.css`
-2. 將所有 `theme-classic` 替換為 `theme-{yourThemeName}`
-3. 修改樣式內容
-4. 在 `nuxt.config.ts` 中引入新的主題檔案
+複製一份現有主題檔再修改，完整步驟見下方[建立新主題](#建立新主題)。
 
 ### 方法三：覆寫特定樣式
 
-在 `assets/css/main.css` 最後加入覆寫樣式：
+在 `app/assets/css/main.css` 最後加入覆寫樣式（它在各主題檔之後，同名 class 會蓋過去）：
 
 ```css
 /* 自訂覆寫 */
@@ -278,11 +305,11 @@ console.log(currentTheme.value)  // => 'classic' 或 'dark'
 
 ### 步驟 1：建立主題 CSS 檔案
 
-複製 `assets/css/main.css` 並命名為 `assets/css/theme-{yourThemeName}.css`。
+複製 `app/assets/css/theme-classic.css` 並命名為 `app/assets/css/theme-{yourThemeName}.css`。
 
 ### 步驟 2：修改主題名稱
 
-將所有 `theme-classic` 替換為 `theme-{yourThemeName}`：
+將檔案裡所有 `-theme-classic` 替換為 `-theme-{yourThemeName}`：
 
 ```css
 /* 原本 */
@@ -292,48 +319,47 @@ console.log(currentTheme.value)  // => 'classic' 或 'dark'
 .artia-header-theme-yourThemeName { ... }
 ```
 
-### 步驟 3：更新 Tailwind safelist
+### 步驟 3：在 main.css 引入
 
-在 `assets/css/theme-safelist.txt` 中加入新主題的所有類別名稱：
+在 `app/assets/css/main.css` 開頭、其他主題檔旁邊加上：
 
+```css
+@import "tailwindcss";
+@import "./theme-classic.css";
+@import "./theme-dark.css";
+@import "./theme-yourThemeName.css"; /* 新增 */
 ```
-artia-app-theme-yourThemeName
-artia-header-theme-yourThemeName
-...
-```
 
-### 步驟 4：引入新主題
+### 步驟 4：把名字加進 schema 與型別
 
-在 `nuxt.config.ts` 中加入新的 CSS 檔案：
+`theme.name` 只接受 schema 列舉的值，所以要同時改：
 
-```typescript
-css: [
-  '~/assets/css/main.css',
-  '~/assets/css/theme-dark.css',
-  '~/assets/css/theme-yourThemeName.css', // 新增
-],
-```
+- `site.config.schema.json`：`properties.theme.properties.name.enum` 加上 `"yourThemeName"`
+- `shared/types/siteConfig.ts`：`SiteTheme` 型別加上 `'yourThemeName'`
+
+schema 是 Arthub「我的 Artia」設定頁也讀的正本，改了 enum，那邊的選單也會多出這個主題。
 
 ### 步驟 5：使用新主題
 
-在 `.env` 中設定：
+在 `site.config.json` 設定後重新建置：
 
-```bash
-NUXT_PUBLIC_THEME="yourThemeName"
+```json
+{
+  "theme": { "name": "yourThemeName" }
+}
 ```
 
 ## 注意事項
 
 ### Tailwind CSS 與動態 class
 
-由於 Tailwind 的 JIT 模式無法識別動態生成的 class 名稱，所有主題類別都需要列在 `assets/css/theme-safelist.txt` 中，確保 Tailwind 不會將它們 purge 掉。
+`useTheme()` 產生的 `artia-*-theme-*` class 都是主題檔裡直接寫出來的 CSS 規則，不是 Tailwind 的工具類別，所以不會被 Tailwind 清掉，也不需要 safelist。反過來說，在元件裡用字串拼出來的 **Tailwind 工具類別**（例如 `` `text-${color}-500` ``）Tailwind 掃不到，要寫成完整的 class 名稱。
 
 ### 響應式設計
 
-聖杯佈局在不同螢幕尺寸下的行為：
+聖杯佈局（`artia-layout-holygrail-theme-*`）在不同螢幕寬度下的行為：
 
-| 螢幕寬度 | 作者側邊欄 | 內容側邊欄 |
-|----------|-----------|-----------|
-| < 1024px | 隱藏 | 隱藏 |
-| ≥ 1024px | 顯示 | 隱藏 |
-| ≥ 1280px | 顯示 | 顯示 |
+| 螢幕寬度 | 行為 |
+|----------|------|
+| < 1024px | 左欄、中間、右欄由上往下堆疊 |
+| ≥ 1024px | 左、中、右三欄並排 |
