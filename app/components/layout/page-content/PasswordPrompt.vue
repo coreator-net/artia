@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { ContentPageResponse } from '#shared/types/content'
+
 const emit = defineEmits<{
-  authenticated: [content: any]
+  authenticated: [content: ContentPageResponse]
 }>()
 
 const { t: themeT } = useTheme()

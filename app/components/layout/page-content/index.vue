@@ -1,70 +1,48 @@
 <script setup lang="ts">
 /**
  * LayoutPageContent - 頁面主要內容
- * 用於 layout 系統，渲染 Nuxt Content 內容
+ * 用於 layout 系統，渲染 Nuxt Content 內容（經過密碼保護 API）
  */
+import type { ContentPageResponse } from '#shared/types/content'
 import { sortContentItems } from '~/utils/contentSort'
-
-interface ContentPage {
-  _path?: string
-  _dir?: string
-  title?: string
-  type?: string
-  sortAnchor?: number[]
-  bookCode?: string
-  [key: string]: any
-}
 
 const route = useRoute()
 const { t: themeT } = useTheme()
 
-// 處理路徑（移除結尾斜線）
-const path = computed(() => 
-  route.path === '/' ? '/' : route.path.replace(/\/$/, '')
+// 頁面內容：與目錄（TOC）共用同一份資料
+const { data: page, error } = await useContentPage()
+
+// 同一本書（bookCode）或同一資料夾（dir）的頁面，用於排序與前後頁導覽
+const siblingFilter = computed(() => {
+  if (page.value?.bookCode) return { field: 'bookCode', value: page.value.bookCode } as const
+  if (page.value?.dir) return { field: 'dir', value: page.value.dir } as const
+  return null
+})
+
+const { data: siblingList } = await useAsyncData(
+  () => `content-siblings:${siblingFilter.value?.field}:${siblingFilter.value?.value}`,
+  () => {
+    const filter = siblingFilter.value
+    if (!filter) return Promise.resolve([])
+    return queryPublishedContent()
+      .where(filter.field, '=', filter.value)
+      .select('path', 'title', 'type', 'sortAnchor')
+      .all()
+  },
+  { default: () => [] },
 )
 
-// 使用 server API 來支援密碼保護
-const { data: page, error } = await useAsyncData('page-' + path.value, () => {
-  return $fetch<any>(`/api/content${path.value}`)
-})
+const siblings = computed(() => sortContentItems(siblingList.value, { filterPages: true }))
 
-// 取得同資料夾的 page 列表以便排序與前後頁導覽
-const siblings = ref<ContentPage[]>([])
+// 密碼驗證成功：直接換掉共用的頁面資料，目錄（TOC）也會跟著拿到內文
+const showPasswordPrompt = computed(() => Boolean(page.value?._passwordRequired))
 
-watchEffect(async () => {
-  if (!page.value) return
-  
-  // 優先使用 bookCode，否則用 _dir
-  const bookCode = page.value.bookCode
-  if (bookCode) {
-    const list = await queryContent().where({ bookCode }).find()
-    siblings.value = sortContentItems(list, { filterPages: true })
-  } else if (page.value._dir) {
-    const dirRaw = page.value._dir as string
-    const dirWithSlash = dirRaw.startsWith('/') ? dirRaw : `/${dirRaw}`
-    const list = await queryContent().where({ _dir: dirWithSlash }).find()
-    siblings.value = sortContentItems(list, { filterPages: true })
-  }
-})
-
-// 追蹤是否已驗證密碼
-const authenticatedContent = ref<any>(null)
-const showPasswordPrompt = computed(() => {
-  return (page.value as any)?._passwordRequired && !authenticatedContent.value
-})
-
-// 處理密碼驗證成功
-const handleAuthenticated = (content: any) => {
-  authenticatedContent.value = content
+const handleAuthenticated = (content: ContentPageResponse) => {
+  page.value = content
 }
 
-// 決定要顯示的內容
-const displayContent = computed(() => {
-  return authenticatedContent.value || page.value
-})
-
 const isPageContent = computed(() => {
-  const content = displayContent.value as any
+  const content = page.value
   return content?.type === 'page' || content?.type === 'markdown' || Array.isArray(content?.sortAnchor)
 })
 </script>
@@ -75,7 +53,7 @@ const isPageContent = computed(() => {
       <p>Error: {{ error.message }}</p>
     </section>
     <section v-else-if="!page">
-      <p>Loading or not found: {{ route.path }} (normalized: {{ path }})</p>
+      <p>Loading or not found: {{ route.path }}</p>
     </section>
     <section v-else>
       <!-- 顯示密碼提示 -->
@@ -87,7 +65,7 @@ const isPageContent = computed(() => {
       <!-- 顯示內容 -->
       <ContentRenderer
         v-else
-        :value="displayContent"
+        :value="page"
         :class="[themeT('content-renderer'), 'prose prose-lg max-w-none']"
       >
         <template #empty>
@@ -99,7 +77,7 @@ const isPageContent = computed(() => {
       <LayoutPageContentNavigation
         v-if="isPageContent"
         :siblings="siblings"
-        :current-path="page._path"
+        :current-path="page.path"
       />
     </section>
   </article>

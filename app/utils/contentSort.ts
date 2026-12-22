@@ -4,7 +4,7 @@
  */
 
 interface SortableItem {
-  _path?: string
+  path?: string
   title?: string
   type?: string
   sortAnchor?: number[]
@@ -87,7 +87,7 @@ export const sortContentItems = <T extends SortableItem>(
     if (b.title) return 1
 
     // 4. 路徑比較
-    return (a._path || '').localeCompare(b._path || '')
+    return (a.path || '').localeCompare(b.path || '')
   })
 
   // 遞迴排序子項目（如果需要）

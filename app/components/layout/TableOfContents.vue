@@ -4,13 +4,9 @@
  * 顯示當前頁面的目錄結構
  */
 const { t: themeT } = useTheme()
-const route = useRoute()
-
-// 取得當前頁面的 TOC
-const { data: toc } = await useAsyncData(`toc-${route.path}`, async () => {
-  const content = await queryContent(route.path).findOne()
-  return content?.body?.toc?.links || []
-})
+// 與頁面主體共用同一份內容；受保護的頁面解鎖前 body 為 null，目錄就是空的
+const { data: page } = await useContentPage()
+const toc = computed(() => page.value?.body?.toc?.links ?? [])
 
 // 目前滾動位置追蹤（可選功能）
 const activeId = ref('')

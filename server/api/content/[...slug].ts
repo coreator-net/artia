@@ -1,88 +1,34 @@
 /**
- * Server API Route - 驗證密碼並返回內容
- * 支援 SSR，保持 SEO 效果
+ * 內容頁 API：依路徑取得內容，並處理密碼保護
+ *
+ * 頁面由 SSR 呼叫，SEO 不受影響；受保護的頁面在提供正確密碼前不回傳內文。
  */
-import { createHash } from 'crypto'
-import { serverQueryContent } from '#content/server'
+import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
+import type { ContentCollectionItem } from '@nuxt/content'
 
-export default defineEventHandler(async (event) => {
-  const slug = event.context.params?.slug
-  // 處理路徑：如果沒有 slug 或是空陣列，使用 /index
-  let path = '/'
-  if (slug && Array.isArray(slug) && slug.length > 0) {
-    // 解碼 URL 編碼的路徑（處理中文和特殊字元）
-    path = '/' + slug.map(s => decodeURIComponent(s)).join('/')
-  } else if (slug && !Array.isArray(slug)) {
-    path = '/' + decodeURIComponent(slug)
-  } else {
-    path = '/index'
-  }
-  
-  // 獲取內容 - 先嘗試用 _path 欄位精確查詢
-  let content = await serverQueryContent(event)
-    .where({ _path: path })
-    .findOne()
-    .catch(() => null)
-  
-  // 如果找不到，嘗試用原本的檔案路徑查詢方式
+export default defineHandler(async (event) => {
+  const path = slugToContentPath(getRouterParam(event, 'slug'))
+
+  const published = () =>
+    queryCollection(event, 'content')
+      .where('draft', '=', false)
+      .where('partial', '=', false)
+
+  // 先以頁面路徑精確查詢；找不到時以最後一段當 Arthub ID 再查一次
+  const content: ContentCollectionItem | null =
+    (await published().path(path).first())
+    ?? (await published().where('arthubId', '=', lastPathSegment(path)).first())
+
   if (!content) {
-    content = await serverQueryContent(event, path)
-      .findOne()
-      .catch(() => null)
+    throw createError({ statusCode: 404, message: 'Content not found' })
   }
-  
-  // 如果還是找不到，嘗試搜尋 _id 欄位（UUID 可能是 _id）
-  if (!content) {
-    const pathParts = path.split('/')
-    const possibleId = pathParts[pathParts.length - 1]
-    content = await serverQueryContent(event)
-      .where({ _id: possibleId })
-      .findOne()
-      .catch(() => null)
+
+  const { password } = getQuery<{ password?: string }>(event)
+  const result = resolveProtectedContent(content, password || undefined)
+
+  if (result.status === 'invalid-password') {
+    throw createError({ statusCode: 401, message: 'Invalid password' })
   }
-  
-  if (!content) {
-    throw createError({
-      statusCode: 404,
-      message: 'Content not found'
-    })
-  }
-  
-  // 如果沒有設定密碼保護，直接返回
-  if (!content.passwordHash) {
-    return content
-  }
-  
-  // 檢查是否有提供密碼
-  const query = getQuery(event)
-  const providedPassword = query.password as string | undefined
-  
-  // 如果沒有提供密碼，返回受限內容（只有標題和提示）
-  if (!providedPassword) {
-    return {
-      ...content,
-      body: null, // 不返回內容
-      _protected: true,
-      _passwordRequired: true
-    }
-  }
-  
-  // 驗證密碼
-  const passwordHash = createHash('sha256')
-    .update(providedPassword)
-    .digest('hex')
-  
-  if (passwordHash !== content.passwordHash) {
-    throw createError({
-      statusCode: 401,
-      message: 'Invalid password'
-    })
-  }
-  
-  // 密碼正確，返回完整內容
-  return {
-    ...content,
-    _protected: true,
-    _authenticated: true
-  }
+
+  return result.content
 })

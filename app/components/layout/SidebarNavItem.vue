@@ -25,7 +25,7 @@
         <!-- 遞迴渲染子項目（過濾掉 _intro 和 _folder） -->
         <SidebarNavItem 
           v-for="child in filteredChildren" 
-          :key="child._path"
+          :key="child.path"
           :item="child"
           :depth="depth + 1"
           :expanded-folders="expandedFolders"
@@ -36,7 +36,7 @@
     <!-- 沒有子項目的單一文件 -->
     <template v-else>
       <NuxtLink 
-        :to="item._path"
+        :to="item.path"
         :class="themeT('sidebar-content-link')"
         :style="{ paddingLeft: `${depth * 0.75}rem` }"
         :title="item.title"
@@ -48,14 +48,10 @@
 </template>
 
 <script setup lang="ts">
-import type { NavItem } from '@nuxt/content'
-
-interface ExtendedNavItem extends NavItem {
-  type?: 'folder' | 'book' | 'page' | string
-}
+import type { ArtiaNavItem } from '~/utils/contentTree'
 
 const props = defineProps<{
-  item: ExtendedNavItem
+  item: ArtiaNavItem
   depth?: number
   expandedFolders: Set<string>
 }>()
@@ -69,10 +65,10 @@ const { t } = useI18n()
 
 const depth = computed(() => props.depth ?? 0)
 
-const expanded = computed(() => props.expandedFolders.has(props.item._path))
+const expanded = computed(() => props.expandedFolders.has(props.item.path))
 
 const toggle = () => {
-  emit('toggle', props.item._path)
+  emit('toggle', props.item.path)
 }
 
 // 過濾子項目：過濾掉 type:book 和 type:folder 的項目
@@ -99,7 +95,7 @@ const introItem = computed(() => {
   })
 })
 
-const introPath = computed(() => introItem.value?._path || null)
+const introPath = computed(() => introItem.value?.path || null)
 
 // 判斷介紹檔案的類型
 const introType = computed(() => introItem.value?.type || null)

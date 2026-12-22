@@ -316,7 +316,7 @@
   box-sizing: border-box;
 }
 
-.artia-content-renderer-theme-classic :deep(*) {
+.artia-content-renderer-theme-classic * {
   @apply max-w-full;
   box-sizing: border-box;
   overflow-wrap: break-word;
@@ -324,17 +324,17 @@
   line-height: 1.5rem;
 }
 
-.artia-content-renderer-theme-classic :deep(img),
-.artia-content-renderer-theme-classic :deep(video) {
+.artia-content-renderer-theme-classic img,
+.artia-content-renderer-theme-classic video {
   @apply max-w-full h-auto;
 }
 
-.artia-content-renderer-theme-classic :deep(pre) {
+.artia-content-renderer-theme-classic pre {
   @apply max-w-full overflow-x-auto;
   white-space: pre;
 }
 
-.artia-content-renderer-theme-classic :deep(code:not(pre code)) {
+.artia-content-renderer-theme-classic code:not(pre code) {
   overflow-wrap: break-word;
   word-wrap: break-word;
 }

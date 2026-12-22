@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ContentCollectionItem } from '@nuxt/content'
+
 /**
  * LayoutRecentContent - 最新內容區塊
  * 用於 layout 系統的可配置元件，清單式顯示，支援無限載入與搜尋
@@ -10,7 +12,8 @@ const { t, locale } = useI18n()
 // ========== 搜尋相關 ==========
 const searchQuery = ref('')
 const isSearching = ref(false)
-const searchResults = ref<any[]>([])
+type RecentItem = Pick<ContentCollectionItem, 'path' | 'title' | 'description' | 'modifyTime' | 'type'>
+const searchResults = ref<RecentItem[]>([])
 
 // ========== 排序相關 ==========
 type SortOrder = 'desc' | 'asc'
@@ -35,18 +38,15 @@ const search = async () => {
   isSearching.value = true
   
   try {
-    const results = await queryContent()
-      .where({
-        $or: [
-          { title: { $icontains: searchQuery.value } },
-          { description: { $icontains: searchQuery.value } },
-        ],
-        _partial: { $ne: true },
-      })
-      .only(['_path', 'title', 'description', 'modifyTime', 'type'])
+    const keyword = `%${searchQuery.value.trim()}%`
+    const results = await queryPublishedContent()
+      .orWhere(group => group
+        .where('title', 'LIKE', keyword)
+        .where('description', 'LIKE', keyword))
+      .select('path', 'title', 'description', 'modifyTime', 'type')
       .limit(50)
-      .find()
-    
+      .all()
+
     searchResults.value = results
   } catch (error) {
     console.error('Search error:', error)
@@ -86,17 +86,17 @@ const currentPage = ref(1)
 const listRef = ref<HTMLUListElement | null>(null)
 
 // 取得所有內容（一次性載入，由前端分頁）
-const { data: allPages } = await useAsyncData('recent-pages', () => {
-  return queryContent()
-    .where({ type: { $in: ['page'] } })
-    .only(['_path', 'title', 'description', 'modifyTime', 'type'])
-    .find()
-    .catch(() => [])
-})
+const { data: allPages } = await useAsyncData(
+  'recent-pages',
+  () => queryPublishedContent()
+    .where('type', '=', 'page')
+    .select('path', 'title', 'description', 'modifyTime', 'type')
+    .all(),
+  { default: (): RecentItem[] => [] },
+)
 
 // 排序後的所有內容
 const sortedAllPages = computed(() => {
-  if (!allPages.value) return []
   const sorted = [...allPages.value].sort((a, b) => {
     const timeA = new Date(a.modifyTime || 0).getTime()
     const timeB = new Date(b.modifyTime || 0).getTime()
@@ -223,8 +223,8 @@ watch(searchQuery, () => {
 
     <!-- 內容列表 -->
     <ul v-if="displayPages.length > 0" ref="listRef" :class="themeT('recent-list')">
-      <li v-for="(page, index) in displayPages" :key="page._path" :data-index="index">
-        <NuxtLink :to="page._path" :class="themeT('recent-item')">
+      <li v-for="(page, index) in displayPages" :key="page.path" :data-index="index">
+        <NuxtLink :to="page.path" :class="themeT('recent-item')">
           <div :class="themeT('recent-item-header')">
             <h3 :class="themeT('recent-item-title')">{{ page.title }}</h3>
             <time :class="themeT('recent-item-time')">{{ 

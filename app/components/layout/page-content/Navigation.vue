@@ -5,13 +5,10 @@
  */
 
 interface ContentPage {
-  _path?: string
-  _dir?: string
+  path?: string
   title?: string
   type?: string
   sortAnchor?: number[]
-  bookCode?: string
-  [key: string]: any
 }
 
 interface Props {
@@ -29,11 +26,11 @@ const touchStartX = ref(0)
 const touchEndX = ref(0)
 
 const handleTouchStart = (e: TouchEvent) => {
-  touchStartX.value = e.changedTouches[0].screenX
+  touchStartX.value = e.changedTouches[0]?.screenX ?? 0
 }
 
 const handleTouchEnd = (e: TouchEvent) => {
-  touchEndX.value = e.changedTouches[0].screenX
+  touchEndX.value = e.changedTouches[0]?.screenX ?? 0
   handleSwipe()
 }
 
@@ -45,13 +42,13 @@ const handleSwipe = () => {
   
   if (diff > 0) {
     // 左滑 -> 下一頁
-    if (nextPage.value?._path) {
-      router.push(nextPage.value._path)
+    if (nextPage.value?.path) {
+      router.push(nextPage.value.path)
     }
   } else {
     // 右滑 -> 上一頁
-    if (prevPage.value?._path) {
-      router.push(prevPage.value._path)
+    if (prevPage.value?.path) {
+      router.push(prevPage.value.path)
     }
   }
 }
@@ -68,7 +65,7 @@ onUnmounted(() => {
 
 // 計算當前頁索引
 const currentIndex = computed(() => {
-  return props.siblings.findIndex((item) => item._path === props.currentPath)
+  return props.siblings.findIndex((item) => item.path === props.currentPath)
 })
 
 // 計算上一頁
@@ -129,7 +126,7 @@ const displayPageNumbers = computed(() => {
   <nav v-if="siblings.length > 0" :class="themeT('page-pagination')">
     <NuxtLink
       v-if="prevPage"
-      :to="prevPage._path"
+      :to="prevPage.path"
       :class="themeT('page-pagination-prev')"
     >
       ← {{ prevPage.title || t('page.prev') }}
@@ -144,7 +141,7 @@ const displayPageNumbers = computed(() => {
         </span>
         <NuxtLink
           v-else
-          :to="siblings[pageItem.index]._path"
+          :to="siblings[pageItem.index]?.path"
           :class="[
             themeT('page-number'),
             currentIndex === pageItem.index ? themeT('page-number-active') : ''
@@ -157,7 +154,7 @@ const displayPageNumbers = computed(() => {
     
     <NuxtLink
       v-if="nextPage"
-      :to="nextPage._path"
+      :to="nextPage.path"
       :class="themeT('page-pagination-next')"
     >
       {{ nextPage.title || t('page.next') }} →

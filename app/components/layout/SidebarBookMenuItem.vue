@@ -16,7 +16,7 @@
       <ul v-if="expanded && hasChildren" :class="themeT('sidebar-content-children')">
         <SidebarBookMenuItem 
           v-for="child in filteredChildren" 
-          :key="child._path"
+          :key="child.path"
           :item="child"
           :depth="depth + 1"
           :current-path="currentPath"
@@ -28,10 +28,10 @@
     <!-- 沒有子項目的單一頁面（章節） -->
     <template v-else>
       <NuxtLink 
-        :to="item._path"
+        :to="item.path"
         :class="[themeT('sidebar-content-link'), { 'font-bold': isCurrent }]"
         :style="{ paddingLeft: `${effectiveDepth * 0.75}rem` }"
-        :title="displayTitle || item._path"
+        :title="displayTitle || item.path"
       >
         {{ icon }} {{ displayTitle }}
       </NuxtLink>
@@ -40,14 +40,10 @@
 </template>
 
 <script setup lang="ts">
-import type { NavItem } from '@nuxt/content'
-
-interface ExtendedNavItem extends NavItem {
-  type?: 'folder' | 'book' | 'page' | string
-}
+import type { ArtiaNavItem } from '~/utils/contentTree'
 
 const props = defineProps<{
-  item: ExtendedNavItem
+  item: ArtiaNavItem
   displayTitle?: string
   isSubPage?: boolean
   depth?: number
@@ -63,9 +59,9 @@ const { t: themeT } = useTheme()
 
 const depth = computed(() => props.depth ?? 0)
 
-const expanded = computed(() => props.expandedFolders.has(props.item._path))
+const expanded = computed(() => props.expandedFolders.has(props.item.path))
 
-const isCurrent = computed(() => props.currentPath === props.item._path)
+const isCurrent = computed(() => props.currentPath === props.item.path)
 
 // 顯示標題：優先使用傳入的 displayTitle，否則使用 item.title
 const displayTitle = computed(() => props.displayTitle ?? props.item.title ?? '')
@@ -80,7 +76,7 @@ const icon = computed(() => isSubPage.value ? '•' : '📄')
 const effectiveDepth = computed(() => isSubPage.value ? depth.value + 1 : depth.value)
 
 const toggle = () => {
-  emit('toggle', props.item._path)
+  emit('toggle', props.item.path)
 }
 
 // 過濾子項目：過濾掉 type:book 和 type:folder 的項目

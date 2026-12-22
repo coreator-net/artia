@@ -5,19 +5,9 @@
  */
 const { t: themeT } = useTheme()
 const { t } = useI18n()
-const route = useRoute()
-
-interface HistoryRecord {
-  name: string
-  recordTime: string
-  commit: string
-}
-
-// 取得當前頁面的歷史記錄
-const { data: historyRecords } = await useAsyncData(`history-${route.path}`, async () => {
-  const content = await queryContent(route.path).findOne()
-  return (content?.historyRecords as HistoryRecord[]) || []
-})
+// 取得當前頁面的歷史記錄（與頁面主體共用同一份內容）
+const { data: page } = await useContentPage()
+const historyRecords = computed(() => page.value?.historyRecords ?? [])
 
 // 格式化時間
 const formatTime = (isoTime: string): string => {
