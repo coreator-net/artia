@@ -69,4 +69,11 @@ describe('作品導覽（SidebarNav）', () => {
     const wrapper = await mountSuspended(SidebarNav, { props: { rootPath: '/content' } })
     expect(wrapper.find('[class*="sidebar-content-folder-btn"]').text()).toContain('E2E 測試書')
   })
+
+  it('根資料夾自己的介紹檔（📁 content）不列成一項', async () => {
+    const wrapper = await mountSuspended(SidebarNav, { props: { rootPath: '/content' } })
+    const items = wrapper.findAll('[class*="sidebar-content-list"] > li')
+    expect(items).toHaveLength(1)
+    expect(wrapper.text()).not.toContain('📁 content')
+  })
 })

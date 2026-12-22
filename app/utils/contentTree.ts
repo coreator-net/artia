@@ -50,14 +50,14 @@ export function findNavNode(items: ArtiaNavItem[], targetPath: string): ArtiaNav
 }
 
 /**
- * 依根路徑過濾導覽樹：回傳根節點的子節點。
+ * 依根路徑過濾導覽樹：回傳根節點列出的子節點（根資料夾自己的介紹檔不算）。
  * 沒指定根路徑、或找不到根節點時回傳整棵樹。
  */
 export function filterByRootPath(items: ArtiaNavItem[], rootPath?: string): ArtiaNavItem[] {
   if (!rootPath) return items
   const root = findNavNode(items, withLeadingSlash(rootPath))
   if (!root) return items
-  return root.children ?? []
+  return listedChildren(root)
 }
 
 /**

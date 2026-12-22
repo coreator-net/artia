@@ -81,9 +81,9 @@ describe('findNavNode', () => {
 })
 
 describe('filterByRootPath', () => {
-  it('回傳根節點的子節點', () => {
+  it('回傳根節點的子節點；根資料夾自己的介紹檔描述的是根本身，不列成一項', () => {
     const result = filterByRootPath(nav(), '/content')
-    expect(result.map(i => i.path)).toEqual(['/content/_folder', '/content/史詩', '/content/散篇'])
+    expect(result.map(i => i.path)).toEqual(['/content/史詩', '/content/散篇'])
   })
 
   it('根路徑可以省略開頭的 /（.env 裡常寫成 root=content）', () => {
