@@ -92,6 +92,23 @@
   @apply md:hidden p-2;
 }
 
+/* 手機選單（md 以下，由漢堡按鈕開合） */
+.artia-header-mobile-menu-theme-classic {
+  @apply md:hidden border-t py-2 flex flex-col gap-2;
+  border-color: var(--artia-color-border);
+}
+
+.artia-header-mobile-link-theme-classic {
+  @apply block px-2 py-3 transition-colors;
+  color: var(--artia-color-text-secondary);
+}
+
+.artia-header-mobile-link-theme-classic:hover,
+.artia-header-mobile-link-theme-classic:focus-visible {
+  color: var(--artia-color-text);
+  background-color: var(--artia-color-border-light);
+}
+
 /* --------------------------------------------------------------------------
    Footer - 底部區域
    -------------------------------------------------------------------------- */

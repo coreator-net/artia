@@ -6,7 +6,11 @@
   "nav": {
     "home": "首頁",
     "about": "關於",
-    "contact": "聯絡我們"
+    "contact": "聯絡我們",
+    "main": "主選單",
+    "openMenu": "開啟選單",
+    "closeMenu": "關閉選單",
+    "language": "語言"
   },
   "sidebar": {
     "title": "內容清單",
